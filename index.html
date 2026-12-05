@@ -344,6 +344,21 @@ function limparExtraAutomaticoSeNecessario(){
   }
 }
 
+window.stakHandleResponse = function(dados) {
+  if (dados && dados.encontrado) {
+    $('descricao').value = dados.descricao || '';
+    if (dados.endereco && !$('extra').value.trim()) {
+      $('extra').value = dados.endereco;
+      $('mostrarExtra').checked = true;
+      extraPreenchidoAutomaticamente = true;
+    }
+    $('lblStatus').textContent = 'Produto encontrado na planilha.';
+  } else {
+    $('lblStatus').textContent = 'Código não encontrado na planilha. Você pode preencher a descrição manualmente.';
+  }
+  atualizar();
+};
+
 function buscarProdutoNaPlanilha(codigo){
   if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL==='COLE_AQUI_A_URL_DO_WEB_APP'){
     $('lblStatus').textContent='Configure a URL do Apps Script no código para consultar a planilha.';
@@ -351,30 +366,19 @@ function buscarProdutoNaPlanilha(codigo){
   }
   const consulta=++consultaAtual;
   $('lblStatus').textContent='Consultando a planilha...';
-  const callback='stakCallback_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+
+  const scriptAntigo=document.getElementById('jsonpScript');
+  if(scriptAntigo) scriptAntigo.remove();
+
   const script=document.createElement('script');
-  let finalizado=false;
-  const limpar=()=>{delete window[callback];script.remove();};
-  window[callback]=dados=>{
-    if(finalizado)return;finalizado=true;limpar();
-    if(consulta!==consultaAtual)return;
-    if(dados && dados.encontrado){
-      $('descricao').value=dados.descricao||'';
-      if(dados.endereco && !$('extra').value.trim()){
-        $('extra').value=dados.endereco;
-        $('mostrarExtra').checked=true;
-        extraPreenchidoAutomaticamente=true;
-      }
-      $('lblStatus').textContent='Produto encontrado na planilha.';
-    }else{
-      $('lblStatus').textContent='Código não encontrado na planilha. Você pode preencher a descrição manualmente.';
+  script.id='jsonpScript';
+  script.src=GOOGLE_SCRIPT_URL+'?codigo='+encodeURIComponent(codigo)+'&callback=stakHandleResponse&_t='+consulta;
+  script.onerror=function(){
+    if(consulta===consultaAtual){
+      $('lblStatus').textContent='Não foi possível consultar a planilha.';
     }
-    atualizar();
   };
-  script.onerror=()=>{if(finalizado)return;finalizado=true;limpar();if(consulta===consultaAtual)$('lblStatus').textContent='Não foi possível consultar a planilha.';};
-  script.src=GOOGLE_SCRIPT_URL+'?codigo='+encodeURIComponent(codigo)+'&callback='+callback;
   document.head.appendChild(script);
-  window.setTimeout(()=>{if(finalizado)return;finalizado=true;limpar();if(consulta===consultaAtual)$('lblStatus').textContent='A consulta demorou.';},10000);
 }
 
 function dataHora(){
