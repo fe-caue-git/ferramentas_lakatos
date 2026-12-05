@@ -97,18 +97,43 @@ header {
   display:flex;
   flex-direction:column;
   justify-content:space-between;
+  gap:0.4mm;
   box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
-.label-top{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;line-height:1.05}
+.label-top{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;line-height:1.05;flex-shrink:0;position:relative;z-index:2;background:#fff}
 .label-top .meta-title{font-size:var(--fs-meta-lbl, 2.2mm);font-weight:700;color:#222}
 .label-top .value{font-size:var(--fs-meta-val, 3.3mm);font-weight:700;margin-top:0.3mm;word-break:break-all}
 .code-block{text-align:right;min-width:35%}
-.label-description{text-align:center;font-weight:700;font-size:var(--fs-desc, 3.1mm);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0.4mm 0}
+.label-description{text-align:center;font-weight:700;font-size:var(--fs-desc, 3.1mm);line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0.2mm 0;flex-shrink:0;position:relative;z-index:2;background:#fff}
 .label-box.multiline-desc .label-description{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.label-box .extra{font-size:var(--fs-extra, 2.2mm);font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
-.barcode-area{display:flex;justify-content:center;align-items:center;flex:1;min-height:0;padding-bottom:1.5mm}
-.barcode-area svg{max-width:92%;height:var(--bc-h, 6.2mm);width:auto}
-.label-footer{position:absolute;right:2mm;bottom:0.6mm;font-size:1.5mm;line-height:1;color:#333}
+.label-box .extra{
+  font-size:var(--fs-extra, 2.2mm);
+  font-weight:700;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  line-height:1.1;
+  margin:0.2mm 0 0.3mm;
+  flex-shrink:0;
+  position:relative;
+  z-index:2;
+  background:#fff;
+}
+.barcode-area{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex:1 1 auto;
+  min-height:0;
+  padding-bottom:1.4mm;
+  overflow:hidden;
+  position:relative;
+  z-index:1;
+}
+.barcode-area svg{max-width:92%;max-height:100%;height:var(--bc-h, 6.2mm);width:auto}
+.label-box.has-extra .barcode-area svg{height:calc(var(--bc-h, 6.2mm) * 0.78)}
+.label-footer{position:absolute;right:2mm;bottom:0.5mm;font-size:1.5mm;line-height:1;color:#333;z-index:2;background:#fff}
 .label-box.no-op .op-block{visibility:hidden}
 .label-box.no-date .label-footer{display:none}
 
@@ -385,7 +410,7 @@ function dataHora(){
   return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date());
 }
 
-function aplicarEstiloEtiqueta(el, cfg){
+function aplicarEstiloEtiqueta(el, cfg, temExtra){
   el.style.setProperty('--lbl-w', cfg.w);
   el.style.setProperty('--lbl-h', cfg.h);
   el.style.setProperty('--lbl-pad', cfg.pad);
@@ -395,6 +420,7 @@ function aplicarEstiloEtiqueta(el, cfg){
   el.style.setProperty('--fs-extra', cfg.fsExtra);
   el.style.setProperty('--bc-h', cfg.bcH);
   el.classList.toggle('multiline-desc', cfg.multi);
+  el.classList.toggle('has-extra', temExtra);
   el.classList.toggle('no-op', !$('mostrarOp').checked);
   el.classList.toggle('no-date', !$('mostrarData').checked);
 }
@@ -404,16 +430,17 @@ function atualizar(){
   const desc=$('descricao').value.trim();
   const op=$('op').value.trim();
   const extra=$('extra').value.trim();
+  const temExtra=Boolean($('mostrarExtra').checked && extra);
   const cfg=TAMANHOS[$('tamanho').value]||TAMANHOS['75x20'];
 
   const prev=$('previewLabel');
-  aplicarEstiloEtiqueta(prev, cfg);
+  aplicarEstiloEtiqueta(prev, cfg, temExtra);
 
   $('prevOp').textContent=op||'—';
   $('prevCodigo').textContent=codigo||'—';
   $('prevDescricao').textContent=(desc||'DESCRIÇÃO DO PRODUTO').toUpperCase();
   $('prevExtra').textContent=extra;
-  $('prevExtra').style.display=$('mostrarExtra').checked&&extra?'block':'none';
+  $('prevExtra').style.display=temExtra?'block':'none';
   $('prevData').textContent='Imp.: '+dataHora();
 
   if(cfg.a4){
@@ -424,9 +451,11 @@ function atualizar(){
     $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. Na janela de impressão, selecione a impressora Zebra, escala 100% e desative cabeçalhos/rodapés.`;
   }
 
+  const alturaBarcode = temExtra ? Math.max(12, Math.round(cfg.bcPx * 0.75)) : cfg.bcPx;
+
   if(codigo && window.JsBarcode){
     try{
-      JsBarcode('#barcode',codigo,{format:'CODE128',displayValue:false,margin:0,width:cfg.bcW,height:cfg.bcPx,lineColor:'#000'});
+      JsBarcode('#barcode',codigo,{format:'CODE128',displayValue:false,margin:0,width:cfg.bcW,height:alturaBarcode,lineColor:'#000'});
     }catch(e){$('barcode').innerHTML='';}
   }else{
     $('barcode').innerHTML='';
