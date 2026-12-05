@@ -189,7 +189,7 @@ header {
       </div>
       <div class="row">
         <div class="field"><label for="op">Número da OP (opcional)</label><input id="op" placeholder="Ex.: 568564"></div>
-        <div class="field"><label for="extra">Informação adicional (opcional)</label><input id="extra" placeholder="Ex.: Lote, validade..."></div>
+        <div class="field"><label for="extra">Informação adicional (opcional)</label><input id="extra" placeholder="Ex.: Lote, validade, endereço..."></div>
       </div>
       <div class="row-config">
         <div class="field">
@@ -220,7 +220,7 @@ header {
         <button class="btn btn-secondary" id="limpar">Limpar campos</button>
       </div>
       <div id="lblStatus"></div>
-      <p class="hint">Ao digitar o código, o site consulta a aba DADOS da sua planilha Google e preenche a descrição automaticamente. O cadastro local e a importação CSV continuam disponíveis como alternativa.</p>
+      <p class="hint">Ao digitar o código, o site consulta a aba DADOS da sua planilha Google e preenche a descrição e o endereço automaticamente. O cadastro local e a importação CSV continuam disponíveis como alternativa.</p>
 
       <details class="catalog">
         <summary>Cadastro local de produtos / importar planilha CSV</summary>
@@ -324,6 +324,7 @@ const GOOGLE_SCRIPT_URL='https://script.google.com/macros/s/AKfycbydcxtmwvTQfvN5
 let produtos=JSON.parse(localStorage.getItem(STORAGE)||'{}');
 let consultaTimer=null;
 let consultaAtual=0;
+let extraPreenchidoAutomaticamente=false;
 
 const TAMANHOS={
   '75x20':{w:'75mm',h:'20mm',a4:false,pad:'1.4mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.2mm',fsDesc:'3.0mm',fsExtra:'2.1mm',bcH:'6mm',bcPx:22,bcW:1.35,multi:false,nome:'75 × 20 mm (Zebra)'},
@@ -335,6 +336,13 @@ const TAMANHOS={
   'a4_75x20':{w:'75mm',h:'20mm',a4:true,pad:'1.4mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.2mm',fsDesc:'3.0mm',fsExtra:'2.1mm',bcH:'6mm',bcPx:22,bcW:1.35,multi:false,nome:'Folha A4 (Etiquetas 75 × 20 mm)'},
   'a4_100x50':{w:'100mm',h:'50mm',a4:true,pad:'3mm 4mm',fsMetaLbl:'3mm',fsMetaVal:'4.8mm',fsDesc:'4.5mm',fsExtra:'3.2mm',bcH:'15mm',bcPx:55,bcW:1.8,multi:true,nome:'Folha A4 (Etiquetas 100 × 50 mm)'}
 };
+
+function limparExtraAutomaticoSeNecessario(){
+  if(extraPreenchidoAutomaticamente){
+    $('extra').value='';
+    extraPreenchidoAutomaticamente=false;
+  }
+}
 
 function buscarProdutoNaPlanilha(codigo){
   if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL==='COLE_AQUI_A_URL_DO_WEB_APP'){
@@ -352,6 +360,11 @@ function buscarProdutoNaPlanilha(codigo){
     if(consulta!==consultaAtual)return;
     if(dados && dados.encontrado){
       $('descricao').value=dados.descricao||'';
+      if(dados.endereco && !$('extra').value.trim()){
+        $('extra').value=dados.endereco;
+        $('mostrarExtra').checked=true;
+        extraPreenchidoAutomaticamente=true;
+      }
       $('lblStatus').textContent='Produto encontrado na planilha.';
     }else{
       $('lblStatus').textContent='Código não encontrado na planilha. Você pode preencher a descrição manualmente.';
@@ -433,9 +446,14 @@ function prepararImpressao(){
   }
 }
 
+$('extra').addEventListener('input',()=>{
+  extraPreenchidoAutomaticamente=false;
+});
+
 $('codigo').addEventListener('input',()=>{
   const c=$('codigo').value.trim();
   window.clearTimeout(consultaTimer);
+  limparExtraAutomaticoSeNecessario();
   if(produtos[c]){$('descricao').value=produtos[c];$('lblStatus').textContent='Produto localizado no cadastro deste navegador.';atualizar();return;}
   if(!c){$('descricao').value='';$('lblStatus').textContent='';atualizar();return;}
   $('lblStatus').textContent='Aguardando código...';
@@ -458,6 +476,7 @@ $('imprimir').addEventListener('click',()=>{
 
 $('limpar').addEventListener('click',()=>{
   ['codigo','descricao','op','extra'].forEach(id=>$(id).value='');
+  extraPreenchidoAutomaticamente=false;
   $('quantidade').value=1;
   $('lblStatus').textContent='';
   atualizar();
@@ -567,6 +586,7 @@ function usarNaEtiqueta(){
   $('quantidade').value = Math.min(500, ultimaQtdEstimada);
   if(pesoAtual > 0){
     $('extra').value = `Qtd: ${ultimaQtdEstimada} pçs | Peso: ${pesoAtual.toFixed(2)}g`;
+    extraPreenchidoAutomaticamente=false;
     $('mostrarExtra').checked = true;
   }
   atualizar();
