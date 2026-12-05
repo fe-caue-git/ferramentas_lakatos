@@ -99,9 +99,9 @@ header {
   justify-content:space-between;
   box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
-.label-top{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;line-height:1.05;flex-shrink:0}
+.label-top{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;line-height:1.0;flex-shrink:0}
 .label-top .meta-title{font-size:var(--fs-meta-lbl, 2.2mm);font-weight:700;color:#222}
-.label-top .value{font-size:var(--fs-meta-val, 3.3mm);font-weight:700;margin-top:0.3mm;word-break:break-all}
+.label-top .value{font-size:var(--fs-meta-val, 3.3mm);font-weight:700;margin-top:0.2mm;word-break:break-all}
 .code-block{text-align:right;min-width:35%}
 .label-box .extra{
   font-size:var(--fs-extra, 2.2mm);
@@ -110,23 +110,23 @@ header {
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  line-height:1.05;
-  margin:0.2mm 0 0;
+  line-height:1.0;
+  margin:0;
   flex-shrink:0;
 }
 .label-description{
   text-align:center;
   font-weight:700;
   font-size:var(--fs-desc, 3.1mm);
-  line-height:1.15;
+  line-height:1.05;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  margin:0.2mm 0 0.4mm;
+  margin:0.1mm 0 0.7mm;
   flex-shrink:0;
 }
 .label-box.multiline-desc .label-description{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.barcode-area{display:flex;justify-content:center;align-items:center;flex:1;min-height:0;padding-bottom:1.5mm}
+.barcode-area{display:flex;justify-content:center;align-items:center;flex:1;min-height:0;padding-top:0.3mm;padding-bottom:1.5mm}
 .barcode-area svg{max-width:92%;height:var(--bc-h, 6.2mm);width:auto}
 .label-footer{position:absolute;right:2mm;bottom:0.6mm;font-size:1.5mm;line-height:1;color:#333}
 .label-box.no-op .op-block{visibility:hidden}
