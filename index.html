@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ferramentas Lakatos</title>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <style>
 :root{--blue:#201c1c;--navy:#000000;--bg:#f3f6fa;--line:#dce4ed;--muted:#65758b}
 *{box-sizing:border-box}
@@ -13,8 +12,8 @@ body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:
 header {
   background: var(--navy);
   color: #fff;
-  height: 64px; /* Mantém a barra com altura fixa */
-  padding: 0 0 0 24px; /* Sem padding à direita para encostar no canto */
+  height: 64px;
+  padding: 0 0 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -29,10 +28,12 @@ header {
   align-items: center;
   gap: 14px;
   height: 100%;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .header-logo {
-  height: 70px; /* Maior que a altura da barra (64px) */
+  height: 70px;
   width: auto;
   max-width: none;
   object-fit: contain;
@@ -50,573 +51,90 @@ header {
   object-fit: contain;
   display: block;
   margin-left: auto;
-  margin-right: 60px; /* Aumente este valor para puxar mais para a esquerda */
+  margin-right: 60px;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
 }
 
-.tabs-bar{max-width:1120px;margin:20px auto 0;padding:0 18px;display:flex;gap:10px;flex-wrap:wrap}
-.tab-btn{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:9px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
-.tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-
-.tab-panel{display:none}
-.tab-panel.active{display:block}
-
-/* ===== ESTILOS ETIQUETAS ===== */
-.labels-grid{max-width:1120px;margin:18px auto 30px;padding:0 18px;display:grid;grid-template-columns:minmax(310px,1fr) minmax(310px,.95fr);gap:20px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 4px 18px #1c35500a}
-.panel h2{font-size:16px;margin:0 0 17px;color:var(--navy)}
-.field{margin-bottom:13px}
-.field label{display:block;font-size:12px;font-weight:700;color:#43536a;margin-bottom:6px}
-.field input,.field select{width:100%;height:40px;border:1px solid #ccd6e1;border-radius:7px;padding:0 11px;font-size:14px;background:#fff;color:#172536}
-.field input:focus,.field select:focus{outline:2px solid #b7d9f5;border-color:var(--blue)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.row-config{display:grid;grid-template-columns:2fr 1fr;gap:12px}
-.checks{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 16px}
-.checks label{display:flex;align-items:center;gap:7px;font-weight:500;font-size:13px;margin:0}
-.checks input{width:15px;height:15px}
-
-.btn{border:0;border-radius:7px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:13px}
-.btn-primary{background:var(--blue);color:#fff}
-.btn-secondary{background:#eaf1f8;color:#23425f}
-.btn-danger{background:#fff0f0;color:#a42d2d}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
-#lblStatus{font-size:12px;color:#28724b;min-height:17px;margin-top:8px}
-
-.preview-wrap{background:#edf2f7;border:1px dashed #bdcbd9;border-radius:9px;padding:24px 12px;display:flex;justify-content:center;align-items:center;min-height:240px;overflow:auto}
-
-.label-box{
-  width:var(--lbl-w, 75mm);
-  height:var(--lbl-h, 20mm);
-  background:#fff;
-  color:#000;
-  position:relative;
-  padding:var(--lbl-pad, 1.5mm 2.5mm);
-  overflow:hidden;
-  font-family:Arial,sans-serif;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  box-shadow:0 2px 8px rgba(0,0,0,.08);
+.portal-wrap {
+  max-width: 1120px;
+  margin: 28px auto 40px;
+  padding: 0 18px;
 }
-.label-top{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;line-height:1.0;flex-shrink:0}
-.label-top .meta-title{font-size:var(--fs-meta-lbl, 2.2mm);font-weight:700;color:#222}
-.label-top .value{font-size:var(--fs-meta-val, 3.3mm);font-weight:700;margin-top:0.2mm;word-break:break-all}
-.code-block{text-align:right;min-width:35%}
-.label-box .extra{
-  font-size:var(--fs-extra, 2.2mm);
-  font-weight:700;
-  text-align:center;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  line-height:1.0;
-  margin:0;
-  flex-shrink:0;
+
+.portal-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(28, 53, 80, 0.05);
 }
-.label-description{
-  text-align:center;
-  font-weight:700;
-  font-size:var(--fs-desc, 3.1mm);
-  line-height:1.05;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  margin:0.1mm 0 0.7mm;
-  flex-shrink:0;
+
+.portal-card h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--navy);
 }
-.label-box.multiline-desc .label-description{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.barcode-area{display:flex;justify-content:center;align-items:center;flex:1;min-height:0;padding-top:0.3mm;padding-bottom:1.5mm}
-.barcode-area svg{max-width:92%;height:var(--bc-h, 6.2mm);width:auto}
-.label-footer{position:absolute;right:2mm;bottom:0.6mm;font-size:1.5mm;line-height:1;color:#333}
-.label-box.no-op .op-block{visibility:hidden}
-.label-box.no-date .label-footer{display:none}
 
-.catalog{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
-.catalog summary{font-size:13px;font-weight:700;color:var(--navy);cursor:pointer}
-.catalog-content{padding-top:14px}
-.catalog-list{max-height:150px;overflow:auto;font-size:12px;margin-top:10px}
-.catalog-item{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #edf1f5;padding:7px 0}
-.catalog-item button{padding:4px 8px;font-size:11px}
+.portal-card p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
 
-#printArea{display:none}
+.nav-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 
-/* ===== ESTILOS CONTADOR DE PARAFUSOS ===== */
-.counter-wrap{max-width:620px;margin:18px auto 30px;padding:0 18px}
-.counter-card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:28px}
-.counter-card h1{text-align:center;margin-bottom:22px;color:var(--blue);font-size:24px}
-.counter-card label{display:block;margin-top:14px;margin-bottom:6px;font-weight:bold;font-size:14px;color:#334155}
-.counter-card input{width:100%;padding:12px;font-size:17px;border:1px solid #ccd6e1;border-radius:8px}
-.counter-card input:focus{outline:2px solid #b7d9f5;border-color:var(--blue)}
-.btn-counter{width:100%;margin-top:20px;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:.25s}
-.btn-counter:hover{background:#0d4f82}
-.btn-send-qty{width:100%;margin-top:12px;padding:12px;background:#198754;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
-.btn-send-qty:hover{background:#146c43}
-.counter-card hr{margin:24px 0;border:0;border-top:1px solid var(--line)}
-.resultado{margin-top:12px}
-.item{display:flex;justify-content:space-between;margin:11px 0;font-size:18px}
-.progress{width:100%;height:28px;background:#e2e8f0;border-radius:30px;overflow:hidden;margin-top:20px}
-.bar{width:0%;height:100%;background:#28a745;transition:.35s}
-#counterStatus{margin-top:20px;text-align:center;font-size:22px;font-weight:bold}
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 20px;
+  font-weight: 700;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.nav-btn:hover {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
 
 @media(max-width:760px){
-  .labels-grid{grid-template-columns:1fr}
   header{padding:15px}
-  .row-config{grid-template-columns:1fr}
+  .nav-links{flex-direction:column}
 }
-
-@media print{
-  body{background:#fff!important;margin:0!important;padding:0!important}
-  header,.tabs-bar,.tab-panel{display:none!important}
-  #printArea{display:block!important;width:100%}
-  .label-box{box-shadow:none!important;border:0!important;page-break-inside:avoid;break-inside:avoid}
-  #printArea.mode-roll .label-box{page-break-after:always;break-after:page;margin:0!important}
-  #printArea.mode-roll .label-box:last-child{page-break-after:auto;break-after:auto}
-  #printArea.mode-a4{display:flex!important;flex-wrap:wrap;align-content:flex-start;gap:3mm;padding:8mm}
-  #printArea.mode-a4 .label-box{border:0.2mm dashed #bbb!important}
-}
-</style>
-<style id="dynamicPageStyle">
-  @page{size:75mm 20mm;margin:0}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="header-brand">
+  <a href="./index.html" class="header-brand" title="Voltar ao início">
     <img src="./logo.jpeg" alt="Logo" class="header-logo">
-  </div>
+  </a>
   <img src="./k.jpeg" alt="k" class="header-k">
 </header>
 
-<nav class="tabs-bar">
-  <button class="tab-btn active" id="tabBtnLabels" onclick="trocarAba('labels')">🏷️ Gerador de Etiquetas</button>
-  <button class="tab-btn" id="tabBtnCounter" onclick="trocarAba('counter')">🔩 Contador de Parafusos</button>
-</nav>
+<main class="portal-wrap">
+  <section class="portal-card">
+    <h1>Ferramentas Lakatos</h1>
+    <p>Selecione a ferramenta que deseja abrir:</p>
 
-<!-- ABA 1: ETIQUETAS -->
-<section id="tab-labels" class="tab-panel active">
-  <main class="labels-grid">
-    <section class="panel">
-      <h2>Dados da etiqueta</h2>
-      <div class="field">
-        <label for="codigo">Código do produto</label>
-        <input id="codigo" placeholder="Digite ou leia o código do produto" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="descricao">Descrição do produto</label>
-        <input id="descricao" placeholder="Preenchida pelo cadastro ou digite manualmente">
-      </div>
-      <div class="row">
-        <div class="field"><label for="op">Número da OP (opcional)</label><input id="op" placeholder="Ex.: 568564"></div>
-        <div class="field"><label for="extra">Informação adicional (opcional)</label><input id="extra" placeholder="Ex.: Lote, validade, endereço..."></div>
-      </div>
-      <div class="row-config">
-        <div class="field">
-          <label for="tamanho">Tamanho da etiqueta</label>
-          <select id="tamanho">
-            <option value="75x20">75 × 20 mm (Zebra Padrão)</option>
-            <option value="100x50">100 × 50 mm (Zebra Gôndola / Caixa)</option>
-            <option value="60x40">60 × 40 mm (Zebra Produto)</option>
-            <option value="50x30">50 × 30 mm (Zebra Compacta)</option>
-            <option value="40x25">40 × 25 mm (Zebra Pequena)</option>
-            <option value="100x150">100 × 150 mm (Zebra Expedição / Logística)</option>
-            <option value="a4_75x20">Folha A4 — Grade (Etiquetas 75 × 20 mm)</option>
-            <option value="a4_100x50">Folha A4 — Grade (Etiquetas 100 × 50 mm)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="quantidade">Quantidade</label>
-          <input id="quantidade" type="number" min="1" max="500" value="1">
-        </div>
-      </div>
-      <div class="checks">
-        <label><input type="checkbox" id="mostrarOp" checked> Imprimir OP</label>
-        <label><input type="checkbox" id="mostrarExtra"> Imprimir informação adicional</label>
-        <label><input type="checkbox" id="mostrarData" checked> Data/hora discreta</label>
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary" id="imprimir">Imprimir etiqueta(s)</button>
-        <button class="btn btn-secondary" id="limpar">Limpar campos</button>
-      </div>
-      <div id="lblStatus"></div>
-      <p class="hint">Ao digitar o código, o site consulta a aba DADOS da sua planilha Google e preenche a descrição e o endereço automaticamente. O cadastro local e a importação CSV continuam disponíveis como alternativa.</p>
+    <nav class="nav-links" aria-label="Menu principal">
+      <a class="nav-btn" href="./contador-parafusos.html">🔩 Contador de Parafusos</a>
+      <a class="nav-btn" href="./gerador-etiquetas.html">🏷️ Gerador de Etiquetas</a>
+      <a class="nav-btn" href="./movimentacoes-internas.html">🔄 Movimentações Internas</a>
+    </nav>
+  </section>
+</main>
 
-      <details class="catalog">
-        <summary>Cadastro local de produtos / importar planilha CSV</summary>
-        <div class="catalog-content">
-          <div class="row">
-            <div class="field"><label for="novoCodigo">Código</label><input id="novoCodigo" placeholder="Código do item"></div>
-            <div class="field"><label for="novaDescricao">Descrição</label><input id="novaDescricao" placeholder="Descrição do item"></div>
-          </div>
-          <div class="actions">
-            <button class="btn btn-secondary" id="salvarProduto">Salvar produto</button>
-            <button class="btn btn-secondary" id="exportar">Exportar cadastro CSV</button>
-          </div>
-          <div class="field" style="margin-top:12px">
-            <label for="csv">Importar CSV (colunas: codigo,descricao)</label>
-            <input id="csv" type="file" accept=".csv,text/csv">
-          </div>
-          <div class="hint">Use um arquivo CSV com cabeçalho <b>codigo,descricao</b>. Os produtos ficam salvos neste navegador (localStorage).</div>
-          <div class="catalog-list" id="listaProdutos"></div>
-        </div>
-      </details>
-    </section>
-
-    <section class="panel">
-      <h2>Pré-visualização da impressão</h2>
-      <div class="preview-wrap">
-        <div class="label-box" id="previewLabel">
-          <div class="label-top">
-            <div class="op-block"><div class="meta-title">OP:</div><div class="value" id="prevOp">—</div></div>
-            <div class="code-block"><div class="meta-title">CÓDIGO:</div><div class="value" id="prevCodigo">—</div></div>
-          </div>
-          <div class="extra" id="prevExtra" style="display:none"></div>
-          <div class="label-description" id="prevDescricao">DESCRIÇÃO DO PRODUTO</div>
-          <div class="barcode-area"><svg id="barcode"></svg></div>
-          <div class="label-footer" id="prevData"></div>
-        </div>
-      </div>
-      <p class="hint" id="printHint">Formato configurado: <b>75 × 20 mm</b>. Na janela de impressão, selecione a impressora Zebra, escala 100% e desative cabeçalhos/rodapés.</p>
-    </section>
-  </main>
-</section>
-
-<!-- ABA 2: CONTADOR DE PARAFUSOS -->
-<section id="tab-counter" class="tab-panel">
-  <div class="counter-wrap">
-    <div class="counter-card">
-      <h1>🔩 Contador de Parafusos</h1>
-
-      <label for="meta">Quantidade desejada</label>
-      <input type="number" id="meta" value="500" oninput="calcular()">
-
-      <label for="qtdCalibracao">Quantidade usada na calibração</label>
-      <input type="number" id="qtdCalibracao" placeholder="Ex.: 50">
-
-      <label for="pesoReferencia">Peso dessa quantidade (g)</label>
-      <input type="number" step="0.001" id="pesoReferencia" placeholder="Ex.: 183.500">
-
-      <button class="btn-counter" onclick="calibrar()">Calibrar</button>
-
-      <hr>
-
-      <label for="pesoAtual">Peso atual na balança (g)</label>
-      <input type="number" step="0.001" id="pesoAtual" placeholder="Digite o peso" oninput="calcular()">
-
-      <div class="resultado">
-        <div class="item"><span>Peso unitário:</span><b id="pesoUnitario">0 g</b></div>
-        <div class="item"><span>Quantidade estimada:</span><b id="quantidadeAtual">0</b></div>
-        <div class="item"><span>Faltam:</span><b id="faltam">0</b></div>
-        <div class="item"><span>Peso total esperado:</span><b id="pesoMeta">0 g</b></div>
-        <div class="item"><span>Peso que falta:</span><b id="pesoFalta">0 g</b></div>
-
-        <div class="progress">
-          <div class="bar" id="barra"></div>
-        </div>
-
-        <div id="counterStatus"></div>
-
-        <button class="btn-send-qty" onclick="usarNaEtiqueta()">
-          🏷️ Usar quantidade estimada nas etiquetas
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div id="printArea"></div>
-
-<script>
-const $=id=>document.getElementById(id);
-
-function trocarAba(aba){
-  const isLabels = aba === 'labels';
-  $('tab-labels').classList.toggle('active', isLabels);
-  $('tab-counter').classList.toggle('active', !isLabels);
-  $('tabBtnLabels').classList.toggle('active', isLabels);
-  $('tabBtnCounter').classList.toggle('active', !isLabels);
-}
-
-/* ===== SCRIPT ETIQUETAS ===== */
-const STORAGE='stakLabelsProdutos';
-const GOOGLE_SCRIPT_URL='https://script.google.com/macros/s/AKfycbydcxtmwvTQfvN5_EtPkLlfHNhfHzTCE1NAC0ZPaKVH7vPDI1GM0QK3ixxiknCSpMGg0Q/exec';
-let produtos=JSON.parse(localStorage.getItem(STORAGE)||'{}');
-let consultaTimer=null;
-let consultaAtual=0;
-let extraPreenchidoAutomaticamente=false;
-
-const TAMANHOS={
-  '75x20':{w:'75mm',h:'20mm',a4:false,pad:'1.4mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.2mm',fsDesc:'3.0mm',fsExtra:'2.1mm',bcH:'6mm',bcPx:22,bcW:1.35,multi:false,nome:'75 × 20 mm (Zebra)'},
-  '100x50':{w:'100mm',h:'50mm',a4:false,pad:'3mm 4mm',fsMetaLbl:'3mm',fsMetaVal:'4.8mm',fsDesc:'4.5mm',fsExtra:'3.2mm',bcH:'15mm',bcPx:55,bcW:1.8,multi:true,nome:'100 × 50 mm (Zebra)'},
-  '60x40':{w:'60mm',h:'40mm',a4:false,pad:'2.2mm 3mm',fsMetaLbl:'2.4mm',fsMetaVal:'3.6mm',fsDesc:'3.4mm',fsExtra:'2.5mm',bcH:'11mm',bcPx:40,bcW:1.3,multi:true,nome:'60 × 40 mm (Zebra)'},
-  '50x30':{w:'50mm',h:'30mm',a4:false,pad:'1.8mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.1mm',fsDesc:'2.9mm',fsExtra:'2.1mm',bcH:'8.5mm',bcPx:30,bcW:1.15,multi:false,nome:'50 × 30 mm (Zebra)'},
-  '40x25':{w:'40mm',h:'25mm',a4:false,pad:'1.4mm 2mm',fsMetaLbl:'1.9mm',fsMetaVal:'2.7mm',fsDesc:'2.5mm',fsExtra:'1.9mm',bcH:'7mm',bcPx:25,bcW:1.0,multi:false,nome:'40 × 25 mm (Zebra)'},
-  '100x150':{w:'100mm',h:'150mm',a4:false,pad:'6mm 6mm',fsMetaLbl:'4.5mm',fsMetaVal:'7.5mm',fsDesc:'6.8mm',fsExtra:'4.8mm',bcH:'36mm',bcPx:130,bcW:2.1,multi:true,nome:'100 × 150 mm (Zebra Expedição)'},
-  'a4_75x20':{w:'75mm',h:'20mm',a4:true,pad:'1.4mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.2mm',fsDesc:'3.0mm',fsExtra:'2.1mm',bcH:'6mm',bcPx:22,bcW:1.35,multi:false,nome:'Folha A4 (Etiquetas 75 × 20 mm)'},
-  'a4_100x50':{w:'100mm',h:'50mm',a4:true,pad:'3mm 4mm',fsMetaLbl:'3mm',fsMetaVal:'4.8mm',fsDesc:'4.5mm',fsExtra:'3.2mm',bcH:'15mm',bcPx:55,bcW:1.8,multi:true,nome:'Folha A4 (Etiquetas 100 × 50 mm)'}
-};
-
-function limparExtraAutomaticoSeNecessario(){
-  if(extraPreenchidoAutomaticamente){
-    $('extra').value='';
-    extraPreenchidoAutomaticamente=false;
-  }
-}
-
-window.stakHandleResponse = function(dados) {
-  if (dados && dados.encontrado) {
-    $('descricao').value = dados.descricao || '';
-    if (dados.endereco && !$('extra').value.trim()) {
-      $('extra').value = dados.endereco;
-      $('mostrarExtra').checked = true;
-      extraPreenchidoAutomaticamente = true;
-    }
-    $('lblStatus').textContent = 'Produto encontrado na planilha.';
-  } else {
-    $('lblStatus').textContent = 'Código não encontrado na planilha. Você pode preencher a descrição manualmente.';
-  }
-  atualizar();
-};
-
-function buscarProdutoNaPlanilha(codigo){
-  if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL==='COLE_AQUI_A_URL_DO_WEB_APP'){
-    $('lblStatus').textContent='Configure a URL do Apps Script no código para consultar a planilha.';
-    return;
-  }
-  const consulta=++consultaAtual;
-  $('lblStatus').textContent='Consultando a planilha...';
-
-  const scriptAntigo=document.getElementById('jsonpScript');
-  if(scriptAntigo) scriptAntigo.remove();
-
-  const script=document.createElement('script');
-  script.id='jsonpScript';
-  script.src=GOOGLE_SCRIPT_URL+'?codigo='+encodeURIComponent(codigo)+'&callback=stakHandleResponse&_t='+consulta;
-  script.onerror=function(){
-    if(consulta===consultaAtual){
-      $('lblStatus').textContent='Não foi possível consultar a planilha.';
-    }
-  };
-  document.head.appendChild(script);
-}
-
-function dataHora(){
-  return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date());
-}
-
-function aplicarEstiloEtiqueta(el, cfg){
-  el.style.setProperty('--lbl-w', cfg.w);
-  el.style.setProperty('--lbl-h', cfg.h);
-  el.style.setProperty('--lbl-pad', cfg.pad);
-  el.style.setProperty('--fs-meta-lbl', cfg.fsMetaLbl);
-  el.style.setProperty('--fs-meta-val', cfg.fsMetaVal);
-  el.style.setProperty('--fs-desc', cfg.fsDesc);
-  el.style.setProperty('--fs-extra', cfg.fsExtra);
-  el.style.setProperty('--bc-h', cfg.bcH);
-  el.classList.toggle('multiline-desc', cfg.multi);
-  el.classList.toggle('no-op', !$('mostrarOp').checked);
-  el.classList.toggle('no-date', !$('mostrarData').checked);
-}
-
-function atualizar(){
-  const codigo=$('codigo').value.trim();
-  const desc=$('descricao').value.trim();
-  const op=$('op').value.trim();
-  const extra=$('extra').value.trim();
-  const temExtra=Boolean($('mostrarExtra').checked && extra);
-  const cfg=TAMANHOS[$('tamanho').value]||TAMANHOS['75x20'];
-
-  const prev=$('previewLabel');
-  aplicarEstiloEtiqueta(prev, cfg);
-
-  $('prevOp').textContent=op||'—';
-  $('prevCodigo').textContent=codigo||'—';
-  $('prevExtra').textContent=extra;
-  $('prevExtra').style.display=temExtra?'block':'none';
-  $('prevDescricao').textContent=(desc||'DESCRIÇÃO DO PRODUTO').toUpperCase();
-  $('prevData').textContent='Imp.: '+dataHora();
-
-  if(cfg.a4){
-    $('dynamicPageStyle').textContent='@page{size:A4 portrait;margin:0}';
-    $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. As etiquetas serão organizadas em grade na folha A4 (escala 100%, sem margens).`;
-  }else{
-    $('dynamicPageStyle').textContent=`@page{size:${cfg.w} ${cfg.h};margin:0}`;
-    $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. Na janela de impressão, selecione a impressora Zebra, escala 100% e desative cabeçalhos/rodapés.`;
-  }
-
-  if(codigo && window.JsBarcode){
-    try{
-      JsBarcode('#barcode',codigo,{format:'CODE128',displayValue:false,margin:0,width:cfg.bcW,height:cfg.bcPx,lineColor:'#000'});
-    }catch(e){$('barcode').innerHTML='';}
-  }else{
-    $('barcode').innerHTML='';
-  }
-}
-
-function prepararImpressao(){
-  const qtd=Math.max(1, Math.min(500, parseInt($('quantidade').value,10)||1));
-  const cfg=TAMANHOS[$('tamanho').value]||TAMANHOS['75x20'];
-  const printArea=$('printArea');
-  printArea.innerHTML='';
-  printArea.className=cfg.a4?'mode-a4':'mode-roll';
-
-  const original=$('previewLabel');
-  for(let i=0;i<qtd;i++){
-    const clone=original.cloneNode(true);
-    clone.removeAttribute('id');
-    const svg=clone.querySelector('svg');
-    if(svg) svg.removeAttribute('id');
-    printArea.appendChild(clone);
-  }
-}
-
-$('extra').addEventListener('input',()=>{
-  extraPreenchidoAutomaticamente=false;
-});
-
-$('codigo').addEventListener('input',()=>{
-  const c=$('codigo').value.trim();
-  window.clearTimeout(consultaTimer);
-  limparExtraAutomaticoSeNecessario();
-  if(produtos[c]){$('descricao').value=produtos[c];$('lblStatus').textContent='Produto localizado no cadastro deste navegador.';atualizar();return;}
-  if(!c){$('descricao').value='';$('lblStatus').textContent='';atualizar();return;}
-  $('lblStatus').textContent='Aguardando código...';
-  atualizar();
-  consultaTimer=window.setTimeout(()=>buscarProdutoNaPlanilha(c),500);
-});
-
-['descricao','op','extra','mostrarOp','mostrarExtra','mostrarData','tamanho','quantidade'].forEach(id=>{
-  $(id).addEventListener('input',atualizar);
-  $(id).addEventListener('change',atualizar);
-});
-
-$('imprimir').addEventListener('click',()=>{
-  if(!$('codigo').value.trim()){alert('Informe o código do produto.');$('codigo').focus();return;}
-  if(!$('descricao').value.trim()){if(!confirm('A descrição está vazia. Deseja imprimir mesmo assim?'))return;}
-  atualizar();
-  prepararImpressao();
-  window.print();
-});
-
-$('limpar').addEventListener('click',()=>{
-  ['codigo','descricao','op','extra'].forEach(id=>$(id).value='');
-  extraPreenchidoAutomaticamente=false;
-  $('quantidade').value=1;
-  $('lblStatus').textContent='';
-  atualizar();
-  $('codigo').focus();
-});
-
-function salvar(){localStorage.setItem(STORAGE,JSON.stringify(produtos));renderLista();}
-function renderLista(){
-  const el=$('listaProdutos');el.innerHTML='';
-  Object.entries(produtos).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([c,d])=>{
-    const div=document.createElement('div');div.className='catalog-item';
-    const span=document.createElement('span');span.textContent=c+' — '+d;
-    const btn=document.createElement('button');btn.className='btn btn-danger';btn.textContent='Excluir';btn.onclick=()=>{delete produtos[c];salvar();};
-    div.append(span,btn);el.append(div);
-  });
-}
-
-$('salvarProduto').onclick=()=>{
-  const c=$('novoCodigo').value.trim(),d=$('novaDescricao').value.trim();
-  if(!c||!d){alert('Preencha o código e a descrição.');return;}
-  produtos[c]=d;salvar();$('novoCodigo').value='';$('novaDescricao').value='';$('lblStatus').textContent='Produto salvo no cadastro local.';
-};
-
-$('csv').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const lines=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
-  let count=0;
-  lines.slice(1).forEach(line=>{
-    const cols=line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,''));
-    if(cols[0]&&cols[1]){produtos[cols[0]]=cols[1];count++;}
-  });
-  salvar();$('lblStatus').textContent=count+' produto(s) importado(s).';e.target.value='';
-};
-
-$('exportar').onclick=()=>{
-  const rows=[['codigo','descricao'],...Object.entries(produtos)];
-  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));a.download='cadastro_produtos.csv';a.click();URL.revokeObjectURL(a.href);
-};
-
-renderLista();
-atualizar();
-
-/* ===== SCRIPT CONTADOR DE PARAFUSOS ===== */
-let pesoUnitario = 0;
-let ultimaQtdEstimada = 0;
-
-function calibrar(){
-  const qtdCal = parseFloat($('qtdCalibracao').value);
-  const pesoRef = parseFloat($('pesoReferencia').value);
-
-  if(!qtdCal || !pesoRef){
-    alert('Informe a quantidade e o peso da calibração.');
-    return;
-  }
-
-  pesoUnitario = pesoRef / qtdCal;
-  $('pesoUnitario').textContent = pesoUnitario.toFixed(4) + ' g';
-  calcular();
-}
-
-function calcular(){
-  if(pesoUnitario === 0) return;
-
-  let meta = parseInt($('meta').value, 10);
-  if(!meta || meta <= 0) meta = 1;
-
-  const pesoAtual = parseFloat($('pesoAtual').value) || 0;
-  const qtdEstimada = Math.round(pesoAtual / pesoUnitario);
-  ultimaQtdEstimada = qtdEstimada;
-
-  let faltam = meta - qtdEstimada;
-  const pesoMeta = meta * pesoUnitario;
-  let pesoFalta = pesoMeta - pesoAtual;
-
-  if(faltam < 0) faltam = 0;
-  if(pesoFalta < 0) pesoFalta = 0;
-
-  $('quantidadeAtual').textContent = qtdEstimada;
-  $('faltam').textContent = faltam;
-  $('pesoMeta').textContent = pesoMeta.toFixed(2) + ' g';
-  $('pesoFalta').textContent = pesoFalta.toFixed(2) + ' g';
-
-  let porcentagem = (qtdEstimada / meta) * 100;
-  if(porcentagem > 100) porcentagem = 100;
-  $('barra').style.width = porcentagem + '%';
-
-  const statusEl = $('counterStatus');
-  if(qtdEstimada === meta){
-    statusEl.textContent = '🟢 META ATINGIDA!';
-    statusEl.style.color = 'green';
-  }else if(qtdEstimada > meta){
-    statusEl.textContent = '🔴 EXCEDEU EM ' + (qtdEstimada - meta) + ' PEÇAS';
-    statusEl.style.color = 'red';
-  }else{
-    statusEl.textContent = '🟡 FALTAM ' + faltam + ' PEÇAS';
-    statusEl.style.color = '#b8860b';
-  }
-}
-
-function usarNaEtiqueta(){
-  if(ultimaQtdEstimada <= 0){
-    alert('Calibre e informe o peso atual para gerar uma quantidade estimada maior que zero.');
-    return;
-  }
-  const pesoAtual = parseFloat($('pesoAtual').value) || 0;
-  $('quantidade').value = Math.min(500, ultimaQtdEstimada);
-  if(pesoAtual > 0){
-    $('extra').value = `Qtd: ${ultimaQtdEstimada} pçs | Peso: ${pesoAtual.toFixed(2)}g`;
-    extraPreenchidoAutomaticamente=false;
-    $('mostrarExtra').checked = true;
-  }
-  atualizar();
-  trocarAba('labels');
-}
-</script>
 </body>
 </html>

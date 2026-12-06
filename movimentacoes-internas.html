@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimentações — Ferramentas Lakatos</title>
+<style>
+  :root {
+    --primary: #201c1c;
+    --navy: #000000;
+    --accent: #dc2626;
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --line: #dce4ed;
+    --muted: #64748b;
+    --success-bg: #dcfce7;
+    --success-txt: #166534;
+    --error-bg: #fee2e2;
+    --error-txt: #991b1b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1d2938;
+  }
+
+  header {
+    background: var(--navy);
+    color: #fff;
+    height: 64px;
+    padding: 0 0 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow: visible;
+    position: relative;
+    z-index: 10;
+  }
+
+  .header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+  .header-logo {
+    height: 70px;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    border-radius: 6px;
+    position: relative;
+    top: 4px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+  }
+
+  .header-k {
+    align-self: flex-start;
+    height: 64px;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    display: block;
+    margin-left: auto;
+    margin-right: 60px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 22px auto 40px;
+    padding: 0 18px;
+  }
+
+  /* Resumo KPI */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(28, 53, 80, 0.04);
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    margin-top: 6px;
+    color: var(--navy);
+  }
+
+  /* Painéis */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 18px rgba(28, 53, 80, 0.04);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .panel h2 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--navy);
+  }
+
+  /* Formulário */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+
+  .col-2 { grid-column: span 2; }
+  .col-3 { grid-column: span 3; }
+  .col-4 { grid-column: span 4; }
+  .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
+  .col-12 { grid-column: span 12; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #43536a;
+    margin-bottom: 5px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    height: 39px;
+    border: 1px solid #ccd6e1;
+    border-radius: 8px;
+    padding: 0 11px;
+    font-size: 14px;
+    background: #fff;
+    color: #172536;
+  }
+
+  .field input:focus, .field select:focus {
+    outline: 2px solid #fecaca;
+    border-color: var(--accent);
+  }
+
+  /* Botões */
+  .btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-secondary {
+    background: #eaf1f8;
+    color: #23425f;
+  }
+
+  .btn:hover {
+    background: var(--accent) !important;
+    color: #fff !important;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    align-items: center;
+  }
+
+  #statusMsg {
+    font-size: 13px;
+    font-weight: 700;
+    color: #166534;
+  }
+
+  /* Filtros e Tabela */
+  .filters-bar {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 920px;
+  }
+
+  thead th {
+    background: #f8fafc;
+    color: #334155;
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2f6;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: #f8fafc;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .badge-sucesso { background: var(--success-bg); color: var(--success-txt); }
+  .badge-erro { background: var(--error-bg); color: var(--error-txt); }
+  .badge-tipo { background: #e2e8f0; color: #1e293b; }
+
+  .obs-cell {
+    max-width: 240px;
+    color: #475569;
+    font-size: 12px;
+  }
+
+  .config-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .col-2, .col-3, .col-4, .col-5, .col-6 { grid-column: span 6; }
+    .filters-bar { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 760px) {
+    header { padding: 15px; }
+  }
+
+  @media (max-width: 560px) {
+    .col-2, .col-3, .col-4, .col-5, .col-6 { grid-column: span 12; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="./index.html" class="header-brand" title="Voltar ao início">
+    <img src="./logo.jpeg" alt="Logo" class="header-logo">
+  </a>
+  <img src="./k.jpeg" alt="k" class="header-k">
+</header>
+
+<div class="container">
+
+  <div id="avisoConfig" class="config-box">
+    ⚠️ Cole a URL do seu Google Apps Script na variável <b>GOOGLE_SCRIPT_URL</b> dentro do código HTML para conectar com a planilha.
+  </div>
+
+  <!-- INDICADORES -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total de Movimentações</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Concluídas (Sucesso)</div>
+      <div class="kpi-value" id="kpiSucesso" style="color:#166534">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Com Pendência / Erro</div>
+      <div class="kpi-value" id="kpiErro" style="color:#dc2626">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Movimentações OP / CC</div>
+      <div class="kpi-value" id="kpiTipos">0 / 0</div>
+    </div>
+  </div>
+
+  <!-- NOVA MOVIMENTAÇÃO -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2>+ Registrar Nova Movimentação</h2>
+      <span id="lookupStatus" style="font-size:12px;color:#64748b"></span>
+    </div>
+
+    <form id="formMov" onsubmit="salvarMovimentacao(event)">
+      <div class="form-grid">
+        <div class="field col-2">
+          <label for="codigo">COD. *</label>
+          <input id="codigo" required placeholder="Ex.: 1201037" autocomplete="off">
+        </div>
+        <div class="field col-5">
+          <label for="descricao">DESCR. (Preenchimento automático pela aba DADOS)</label>
+          <input id="descricao" placeholder="Descrição do material">
+        </div>
+        <div class="field col-2">
+          <label for="quantidade">QNT. *</label>
+          <input id="quantidade" required placeholder="Ex.: 50 ou 100m">
+        </div>
+        <div class="field col-3">
+          <label for="tipo">TIPO *</label>
+          <select id="tipo">
+            <option value="CC">CC (Centro de Custo)</option>
+            <option value="OP">OP (Ordem de Produção)</option>
+          </select>
+        </div>
+
+        <div class="field col-3">
+          <label for="destino">DESTINO (OP ou Nº CC) *</label>
+          <input id="destino" required placeholder="Ex.: 11 ou 6802801001">
+        </div>
+        <div class="field col-2">
+          <label for="status">STATUS *</label>
+          <select id="status">
+            <option value="SUCESSO">SUCESSO</option>
+            <option value="ERRO">ERRO</option>
+          </select>
+        </div>
+        <div class="field col-3">
+          <label for="solicitante">SOLICITANTE</label>
+          <input id="solicitante" placeholder="Nome / Setor">
+        </div>
+        <div class="field col-2">
+          <label for="data">DATA *</label>
+          <input id="data" type="date" required>
+        </div>
+        <div class="field col-2">
+          <label for="observacoes">OBSERVAÇÕES</label>
+          <input id="observacoes" placeholder="Opcional">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" id="btnSalvar">Salvar na Planilha</button>
+        <button type="button" class="btn btn-secondary" onclick="limparFormulario()">Limpar</button>
+        <span id="statusMsg"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- HISTÓRICO DE MOVIMENTAÇÕES -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Histórico de Movimentações</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="carregarMovimentacoes()">↻ Atualizar Planilha</button>
+        <button class="btn btn-secondary" onclick="exportarCSV()">⬇ Exportar CSV</button>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <input id="filtroBusca" placeholder="Buscar por código, descrição, destino, solicitante ou observação..." oninput="renderTabela()">
+      <select id="filtroTipo" onchange="renderTabela()">
+        <option value="">Todos os Tipos (OP / CC)</option>
+        <option value="CC">Somente CC</option>
+        <option value="OP">Somente OP</option>
+      </select>
+      <select id="filtroStatus" onchange="renderTabela()">
+        <option value="">Todos os Status</option>
+        <option value="SUCESSO">SUCESSO</option>
+        <option value="ERRO">ERRO</option>
+      </select>
+      <button class="btn btn-secondary" onclick="limparFiltros()">Limpar Filtros</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Cód.</th>
+            <th>Descrição</th>
+            <th>Qnt.</th>
+            <th>Tipo</th>
+            <th>Destino</th>
+            <th>Status</th>
+            <th>Solicitante</th>
+            <th>Observações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaCorpo">
+          <tr><td colspan="9" style="text-align:center;padding:24px;color:#64748b">Carregando movimentações...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT (/exec)
+const GOOGLE_SCRIPT_URL = 'COLE_AQUI_A_URL_DO_WEB_APP';
+
+const $ = id => document.getElementById(id);
+let movimentacoes = [];
+let buscaTimer = null;
+
+// Define data de hoje por padrão no formulário
+$('data').value = new Date().toISOString().split('T')[0];
+
+function chamarAppsScript(params) {
+  return new Promise((resolve, reject) => {
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('COLE_AQUI')) {
+      $('avisoConfig').style.display = 'block';
+      reject(new Error('URL do Apps Script não configurada.'));
+      return;
+    }
+    const cbName = 'jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const url = new URL(GOOGLE_SCRIPT_URL);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    url.searchParams.set('callback', cbName);
+
+    const script = document.createElement('script');
+    window[cbName] = (data) => {
+      delete window[cbName];
+      script.remove();
+      resolve(data);
+    };
+    script.onerror = () => {
+      delete window[cbName];
+      script.remove();
+      reject(new Error('Falha na comunicação com o Google Sheets.'));
+    };
+    script.src = url.toString();
+    document.head.appendChild(script);
+  });
+}
+
+// Busca automática da descrição na aba DADOS ao digitar o código
+$('codigo').addEventListener('input', () => {
+  const cod = $('codigo').value.trim();
+  clearTimeout(buscaTimer);
+  if (!cod) {
+    $('lookupStatus').textContent = '';
+    return;
+  }
+  $('lookupStatus').textContent = 'Buscando código na aba DADOS...';
+  buscaTimer = setTimeout(async () => {
+    try {
+      const res = await chamarAppsScript({ action: 'buscar_produto', codigo: cod });
+      if (res && res.encontrado) {
+        $('descricao').value = res.descricao;
+        $('lookupStatus').textContent = `✓ Encontrado (End.: ${res.endereco || 'N/I'})`;
+      } else {
+        $('lookupStatus').textContent = 'Código não localizado na aba DADOS (preencha manualmente).';
+      }
+    } catch (err) {
+      $('lookupStatus').textContent = '';
+    }
+  }, 450);
+});
+
+async function carregarMovimentacoes() {
+  $('tabelaCorpo').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748b">Sincronizando com o Google Sheets...</td></tr>';
+  try {
+    const res = await chamarAppsScript({ action: 'listar' });
+    if (res && res.ok) {
+      movimentacoes = res.registros || [];
+      atualizarKPIs();
+      renderTabela();
+    }
+  } catch (err) {
+    $('tabelaCorpo').innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:#dc2626">${err.message}</td></tr>`;
+  }
+}
+
+async function salvarMovimentacao(e) {
+  e.preventDefault();
+  const btn = $('btnSalvar');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+  $('statusMsg').textContent = '';
+
+  const payload = {
+    action: 'adicionar',
+    codigo: $('codigo').value.trim(),
+    descricao: $('descricao').value.trim(),
+    quantidade: $('quantidade').value.trim(),
+    tipo: $('tipo').value,
+    destino: $('destino').value.trim(),
+    status: $('status').value,
+    solicitante: $('solicitante').value.trim(),
+    data: $('data').value,
+    observacoes: $('observacoes').value.trim()
+  };
+
+  try {
+    const res = await chamarAppsScript(payload);
+    if (res && res.ok) {
+      $('statusMsg').style.color = '#166534';
+      $('statusMsg').textContent = `✓ Movimentação salva na linha ${res.linha}!`;
+      limparFormulario(false);
+      await carregarMovimentacoes();
+    }
+  } catch (err) {
+    $('statusMsg').style.color = '#dc2626';
+    $('statusMsg').textContent = 'Erro ao salvar: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Salvar na Planilha';
+  }
+}
+
+function atualizarKPIs() {
+  const total = movimentacoes.length;
+  const sucesso = movimentacoes.filter(m => m.status === 'SUCESSO').length;
+  const erro = movimentacoes.filter(m => m.status === 'ERRO').length;
+  const ops = movimentacoes.filter(m => m.tipo === 'OP').length;
+  const ccs = movimentacoes.filter(m => m.tipo === 'CC').length;
+
+  $('kpiTotal').textContent = total;
+  $('kpiSucesso').textContent = sucesso;
+  $('kpiErro').textContent = erro;
+  $('kpiTipos').textContent = `${ops} / ${ccs}`;
+}
+
+function formatarDataBR(iso) {
+  if (!iso || !iso.includes('-')) return iso || '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function renderTabela() {
+  const termo = $('filtroBusca').value.trim().toLowerCase();
+  const tipo = $('filtroTipo').value;
+  const status = $('filtroStatus').value;
+
+  const filtrados = movimentacoes.filter(m => {
+    if (tipo && m.tipo !== tipo) return false;
+    if (status && m.status !== status) return false;
+    if (termo) {
+      const texto = `${m.codigo} ${m.descricao} ${m.destino} ${m.solicitante} ${m.observacoes}`.toLowerCase();
+      if (!texto.includes(termo)) return false;
+    }
+    return true;
+  });
+
+  const tbody = $('tabelaCorpo');
+  if (!filtrados.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748b">Nenhuma movimentação encontrada.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtrados.map(m => `
+    <tr>
+      <td>${formatarDataBR(m.data)}</td>
+      <td><b>${m.codigo || '—'}</b></td>
+      <td>${m.descricao || '<span style="color:#94a3b8">Sem descrição</span>'}</td>
+      <td><b>${m.quantidade || '—'}</b></td>
+      <td><span class="badge badge-tipo">${m.tipo || '—'}</span></td>
+      <td>${m.destino || '—'}</td>
+      <td><span class="badge ${m.status === 'ERRO' ? 'badge-erro' : 'badge-sucesso'}">${m.status || '—'}</span></td>
+      <td>${m.solicitante || '—'}</td>
+      <td class="obs-cell">${m.observacoes || ''}</td>
+    </tr>
+  `).join('');
+}
+
+function limparFormulario(limparMsg = true) {
+  ['codigo', 'descricao', 'quantidade', 'destino', 'solicitante', 'observacoes'].forEach(id => $(id).value = '');
+  $('tipo').value = 'CC';
+  $('status').value = 'SUCESSO';
+  $('data').value = new Date().toISOString().split('T')[0];
+  $('lookupStatus').textContent = '';
+  if (limparMsg) $('statusMsg').textContent = '';
+  $('codigo').focus();
+}
+
+function limparFiltros() {
+  $('filtroBusca').value = '';
+  $('filtroTipo').value = '';
+  $('filtroStatus').value = '';
+  renderTabela();
+}
+
+function exportarCSV() {
+  const cabecalho = ['COD.', 'DESCR.', 'QNT.', 'TIPO', 'DESTINO', 'STATUS', 'SOLICITANTE', 'DATA', 'OBSERVACOES'];
+  const linhas = movimentacoes.map(m => [
+    m.codigo, m.descricao, m.quantidade, m.tipo, m.destino, m.status, m.solicitante, formatarDataBR(m.data), m.observacoes
+  ]);
+  const csv = [cabecalho, ...linhas]
+    .map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))
+    .join('\r\n');
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'movimentacoes_lakatos.csv';
+  a.click();
+}
+
+// Inicia carregando os dados da planilha
+carregarMovimentacoes();
+</script>
+</body>
+</html>

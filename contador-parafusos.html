@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contador de Parafusos — Ferramentas Lakatos</title>
+<style>
+:root{--blue:#201c1c;--navy:#000000;--bg:#f3f6fa;--line:#dce4ed;--muted:#65758b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1d2938}
+
+header {
+  background: var(--navy);
+  color: #fff;
+  height: 64px;
+  padding: 0 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: visible;
+  position: relative;
+  z-index: 10;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.header-logo {
+  height: 70px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  border-radius: 6px;
+  position: relative;
+  top: 4px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.header-k {
+  align-self: flex-start;
+  height: 64px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  margin-left: auto;
+  margin-right: 60px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.counter-wrap{max-width:620px;margin:24px auto 36px;padding:0 18px}
+.counter-card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:28px}
+.counter-card h1{text-align:center;margin-top:0;margin-bottom:22px;color:var(--blue);font-size:24px}
+.counter-card label{display:block;margin-top:14px;margin-bottom:6px;font-weight:bold;font-size:14px;color:#334155}
+.counter-card input{width:100%;padding:12px;font-size:17px;border:1px solid #ccd6e1;border-radius:8px}
+.counter-card input:focus{outline:2px solid #b7d9f5;border-color:var(--blue)}
+.btn-counter{width:100%;margin-top:20px;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:.25s}
+.btn-counter:hover{background:#dc2626;color:#fff}
+.counter-card hr{margin:24px 0;border:0;border-top:1px solid var(--line)}
+.resultado{margin-top:12px}
+.item{display:flex;justify-content:space-between;margin:11px 0;font-size:18px}
+.progress{width:100%;height:28px;background:#e2e8f0;border-radius:30px;overflow:hidden;margin-top:20px}
+.bar{width:0%;height:100%;background:#28a745;transition:.35s}
+#counterStatus{margin-top:20px;text-align:center;font-size:22px;font-weight:bold}
+
+@media(max-width:760px){
+  header{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="./index.html" class="header-brand" title="Voltar ao início">
+    <img src="./logo.jpeg" alt="Logo" class="header-logo">
+  </a>
+  <img src="./k.jpeg" alt="k" class="header-k">
+</header>
+
+<main class="counter-wrap">
+  <div class="counter-card">
+    <h1>🔩 Contador de Parafusos</h1>
+
+    <label for="meta">Quantidade desejada</label>
+    <input type="number" id="meta" value="500" oninput="calcular()">
+
+    <label for="qtdCalibracao">Quantidade usada na calibração</label>
+    <input type="number" id="qtdCalibracao" placeholder="Ex.: 50">
+
+    <label for="pesoReferencia">Peso dessa quantidade (g)</label>
+    <input type="number" step="0.001" id="pesoReferencia" placeholder="Ex.: 183.500">
+
+    <button class="btn-counter" onclick="calibrar()">Calibrar</button>
+
+    <hr>
+
+    <label for="pesoAtual">Peso atual na balança (g)</label>
+    <input type="number" step="0.001" id="pesoAtual" placeholder="Digite o peso" oninput="calcular()">
+
+    <div class="resultado">
+      <div class="item"><span>Peso unitário:</span><b id="pesoUnitario">0 g</b></div>
+      <div class="item"><span>Quantidade estimada:</span><b id="quantidadeAtual">0</b></div>
+      <div class="item"><span>Faltam:</span><b id="faltam">0</b></div>
+      <div class="item"><span>Peso total esperado:</span><b id="pesoMeta">0 g</b></div>
+      <div class="item"><span>Peso que falta:</span><b id="pesoFalta">0 g</b></div>
+
+      <div class="progress">
+        <div class="bar" id="barra"></div>
+      </div>
+
+      <div id="counterStatus"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let pesoUnitario = 0;
+let ultimaQtdEstimada = 0;
+
+function calibrar(){
+  const qtdCal = parseFloat($('qtdCalibracao').value);
+  const pesoRef = parseFloat($('pesoReferencia').value);
+
+  if(!qtdCal || !pesoRef){
+    alert('Informe a quantidade e o peso da calibração.');
+    return;
+  }
+
+  pesoUnitario = pesoRef / qtdCal;
+  $('pesoUnitario').textContent = pesoUnitario.toFixed(4) + ' g';
+  calcular();
+}
+
+function calcular(){
+  if(pesoUnitario === 0) return;
+
+  let meta = parseInt($('meta').value, 10);
+  if(!meta || meta <= 0) meta = 1;
+
+  const pesoAtual = parseFloat($('pesoAtual').value) || 0;
+  const qtdEstimada = Math.round(pesoAtual / pesoUnitario);
+  ultimaQtdEstimada = qtdEstimada;
+
+  let faltam = meta - qtdEstimada;
+  const pesoMeta = meta * pesoUnitario;
+  let pesoFalta = pesoMeta - pesoAtual;
+
+  if(faltam < 0) faltam = 0;
+  if(pesoFalta < 0) pesoFalta = 0;
+
+  $('quantidadeAtual').textContent = qtdEstimada;
+  $('faltam').textContent = faltam;
+  $('pesoMeta').textContent = pesoMeta.toFixed(2) + ' g';
+  $('pesoFalta').textContent = pesoFalta.toFixed(2) + ' g';
+
+  let porcentagem = (qtdEstimada / meta) * 100;
+  if(porcentagem > 100) porcentagem = 100;
+  $('barra').style.width = porcentagem + '%';
+
+  const statusEl = $('counterStatus');
+  if(qtdEstimada === meta){
+    statusEl.textContent = '🟢 META ATINGIDA!';
+    statusEl.style.color = 'green';
+  }else if(qtdEstimada > meta){
+    statusEl.textContent = '🔴 EXCEDEU EM ' + (qtdEstimada - meta) + ' PEÇAS';
+    statusEl.style.color = 'red';
+  }else{
+    statusEl.textContent = '🟡 FALTAM ' + faltam + ' PEÇAS';
+    statusEl.style.color = '#b8860b';
+  }
+}
+</script>
+</body>
+</html>
