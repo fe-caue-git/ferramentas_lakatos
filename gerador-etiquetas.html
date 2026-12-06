@@ -309,7 +309,7 @@ function buscarProdutoNaPlanilha(codigo){
 
   const script=document.createElement('script');
   script.id='jsonpScript';
-  script.src=GOOGLE_SCRIPT_URL+'?codigo='+encodeURIComponent(codigo)+'&callback=stakHandleResponse&_t='+consulta;
+  script.src=GOOGLE_SCRIPT_URL+'?action=buscar_produto&codigo='+encodeURIComponent(codigo)+'&callback=stakHandleResponse&_t='+consulta;
   script.onerror=function(){
     if(consulta===consultaAtual){
       $('lblStatus').textContent='Não foi possível consultar a planilha.';
