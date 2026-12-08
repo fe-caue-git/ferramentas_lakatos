@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirmação de Recebimento e Armazenagem - Ferramentas Lakatos</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<style>
+:root{
+  --blue:#201c1c;
+  --navy:#000000;
+  --bg:#f3f6fa;
+  --line:#dce4ed;
+  --muted:#65758b;
+  --red:#dc2626;
+  --red-dark:#b91c1c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1d2938}
+
+header {
+  background: var(--navy);
+  color: #fff;
+  height: 64px;
+  padding: 0 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: visible;
+  position: relative;
+  z-index: 10;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.header-logo {
+  height: 70px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  border-radius: 6px;
+  position: relative;
+  top: 4px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.header-k {
+  align-self: flex-start;
+  height: 64px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  margin-left: auto;
+  margin-right: 60px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.portal-wrap {
+  max-width: 1180px;
+  margin: 28px auto 48px;
+  padding: 0 18px;
+}
+
+.portal-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(28, 53, 80, 0.05);
+  margin-bottom: 20px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.portal-card h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--navy);
+}
+
+.portal-card h2 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--navy);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.portal-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.btn:hover {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+
+.btn-primary {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+
+.btn-primary:hover {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+}
+
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kpi-box {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.kpi-box span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.kpi-box strong {
+  font-size: 20px;
+  color: var(--navy);
+}
+
+.section-box {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.field input, .field select {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  background: #fff;
+  color: #1d2938;
+}
+
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--red);
+}
+
+.add-item-bar {
+  display: grid;
+  grid-template-columns: 120px 1fr 90px 150px auto;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  align-items: end;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+thead th {
+  background: #f1f5f9;
+  color: var(--navy);
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr.row-divergencia {
+  background: #fef2f2;
+}
+
+tbody tr.row-liberado {
+  background: #f0fdf4;
+}
+
+td input, td select {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  background: #fff;
+  color: #1d2938;
+  width: 100%;
+}
+
+.num { text-align: right; }
+.center { text-align: center; }
+
+.confirm-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+}
+
+.confirm-banner.confirmada {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+/* Painel da Etiqueta Gerada após Confirmar */
+.etiqueta-box {
+  display: none;
+  margin-top: 18px;
+  padding: 18px;
+  border: 2px dashed #1d2938;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.etiqueta-box.ativa {
+  display: block;
+}
+
+.etiqueta-preview {
+  max-width: 420px;
+  margin: 12px auto 0;
+  border: 2px solid #000;
+  border-radius: 6px;
+  padding: 12px;
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+}
+
+.etiqueta-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.5px solid #000;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.barcode-svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.etiqueta-itens-resumo {
+  margin-top: 8px;
+  border-top: 1px dashed #000;
+  padding-top: 6px;
+  font-size: 11px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.etiqueta-item-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  border-bottom: 1px dotted #cbd5e1;
+}
+
+.feedback {
+  font-size: 12px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+#print-area { display: none; }
+
+@media (max-width:760px) {
+  header { padding: 15px; }
+  .header-k { margin-right: 10px; }
+  .add-item-bar { grid-template-columns: 1fr 1fr; }
+}
+
+/* MODO IMPRESSÃO: ETIQUETA DE COLETOR */
+@media print {
+  body.modo-etiqueta {
+    background: #fff !important;
+  }
+  body.modo-etiqueta header,
+  body.modo-etiqueta .portal-wrap,
+  body.modo-etiqueta #print-area {
+    display: none !important;
+  }
+  body.modo-etiqueta #etiqueta-print-area {
+    display: block !important;
+    width: 100mm;
+    min-height: 60mm;
+    margin: 0;
+    padding: 3mm;
+    color: #000;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  body.modo-etiqueta #etiqueta-print-area .etiqueta-preview {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    border: 1.5px solid #000;
+    border-radius: 0;
+    padding: 6px;
+  }
+  body.modo-etiqueta #etiqueta-print-area .etiqueta-itens-resumo {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* MODO IMPRESSÃO: RELATÓRIO COMPLETO DA NOTA */
+  body:not(.modo-etiqueta) {
+    @page { size: A4 landscape; margin: 10mm; }
+    background: #fff;
+    color: #000;
+  }
+  body:not(.modo-etiqueta) header,
+  body:not(.modo-etiqueta) .portal-wrap,
+  body:not(.modo-etiqueta) #etiqueta-print-area {
+    display: none !important;
+  }
+  body:not(.modo-etiqueta) #print-area {
+    display: block !important;
+    width: 100%;
+  }
+
+  .pdf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .pdf-header img { height: 42px; object-fit: contain; }
+  .pdf-title { text-align: center; }
+  .pdf-title h2 { margin: 0; font-size: 17px; }
+  .pdf-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    border: 1px solid #000;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    font-size: 11px;
+  }
+  .pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .pdf-table th, .pdf-table td {
+    border: 1px solid #000;
+    padding: 5px 7px;
+    text-align: left;
+  }
+  .pdf-table th {
+    background: #eaeaea !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pdf-footer {
+    margin-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    font-size: 11px;
+  }
+  .sign-line {
+    flex: 1;
+    border-top: 1px solid #000;
+    padding-top: 4px;
+    text-align: center;
+  }
+}
+
+#etiqueta-print-area { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="./index.html" class="header-brand" title="Voltar ao início">
+    <img src="./logo.jpeg" alt="Logo" class="header-logo">
+  </a>
+  <img src="./k.jpeg" alt="k" class="header-k">
+</header>
+
+<main class="portal-wrap">
+  <section class="portal-card">
+    <div class="top-bar">
+      <div>
+        <h1>✅ Confirmação de Recebimento e Armazenagem</h1>
+        <p>Confira as quantidades físicas da NF, defina o endereço e gere o código com etiqueta para o coletor.</p>
+      </div>
+      <div class="toolbar-group">
+        <a href="./index.html" class="btn">← Voltar</a>
+        <label class="btn" for="xmlInput">📂 Carregar XML da NF</label>
+        <input type="file" id="xmlInput" accept=".xml" style="display:none" onchange="carregarXML(event)">
+        <button type="button" class="btn" onclick="carregarDadosExemplo()">✨ Carregar NF Exemplo</button>
+        <button type="button" class="btn" onclick="exportarArmazenagemExcel()">📊 Exportar (.xlsx)</button>
+        <button type="button" class="btn btn-primary" onclick="imprimirLiberacao()">🖨️ Imprimir Relatório (PDF)</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <span>Total de Itens na NF</span>
+        <strong id="kpiTotalItens">0</strong>
+      </div>
+      <div class="kpi-box">
+        <span>Liberados p/ Armazenagem</span>
+        <strong id="kpiLiberados">0</strong>
+      </div>
+      <div class="kpi-box">
+        <span>Com Divergência</span>
+        <strong id="kpiDivergencias">0</strong>
+      </div>
+      <div class="kpi-box">
+        <span>Pendentes de Liberação</span>
+        <strong id="kpiPendentes">0</strong>
+      </div>
+    </div>
+
+    <!-- Dados da NF -->
+    <div class="section-box">
+      <h2>1. Dados da Nota Fiscal e Conferência Física</h2>
+      <div class="grid-4">
+        <div class="field">
+          <label for="nfNumero">Número da NF *</label>
+          <input type="text" id="nfNumero" placeholder="Ex: 00004821">
+        </div>
+        <div class="field">
+          <label for="nfSerie">Série</label>
+          <input type="text" id="nfSerie" value="1">
+        </div>
+        <div class="field">
+          <label for="nfFornecedor">Fornecedor / Emitente *</label>
+          <input type="text" id="nfFornecedor" placeholder="Nome do fornecedor">
+        </div>
+        <div class="field">
+          <label for="nfChave">Chave de Acesso</label>
+          <input type="text" id="nfChave" maxlength="44" placeholder="44 dígitos">
+        </div>
+        <div class="field">
+          <label for="dataRecebimento">Data do Recebimento *</label>
+          <input type="date" id="dataRecebimento">
+        </div>
+        <div class="field">
+          <label for="conferenteNome">Conferente / Responsável *</label>
+          <input type="text" id="conferenteNome" placeholder="Nome de quem conferiu">
+        </div>
+        <div class="field">
+          <label for="armazemDestino">Armazém / Galpão</label>
+          <select id="armazemDestino">
+            <option value="Armazém 01 - Principal">Armazém 01 - Principal</option>
+            <option value="Armazém 02 - Químicos/Tintas">Armazém 02 - Químicos/Tintas</option>
+            <option value="Área de Quarentena">Área de Quarentena</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="obsRecebimento">Observação Geral do Recebimento</label>
+          <input type="text" id="obsRecebimento" placeholder="Ex: Lacres íntegros, descarga na doca 01">
+        </div>
+      </div>
+    </div>
+
+    <!-- Itens da NF -->
+    <div class="section-box">
+      <h2>2. Itens da Nota Fiscal para Conferência e Endereçamento</h2>
+
+      <div class="add-item-bar">
+        <div class="field">
+          <label for="addCod">COD.</label>
+          <input type="text" id="addCod" placeholder="Código">
+        </div>
+        <div class="field">
+          <label for="addDesc">Descrição do Item</label>
+          <input type="text" id="addDesc" placeholder="Descrição do material">
+        </div>
+        <div class="field">
+          <label for="addQtdNF">Qtd. NF</label>
+          <input type="number" id="addQtdNF" step="0.01" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="addEnd">Endereço Sugerido</label>
+          <input type="text" id="addEnd" placeholder="Ex: 0A1-B02">
+        </div>
+        <button type="button" class="btn" onclick="adicionarItem()">+ Adicionar Item</button>
+      </div>
+
+      <div class="toolbar-group" style="margin-bottom:10px; justify-content:space-between;">
+        <div class="toolbar-group">
+          <button type="button" class="btn" onclick="conferirTodosIgualNF()">✔️ Conferir Todos = Qtd. NF</button>
+          <button type="button" class="btn" onclick="liberarTodosSemDivergencia()">📦 Liberar Itens Sem Divergência</button>
+        </div>
+        <span class="feedback" id="feedbackMsg"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">#</th>
+              <th>COD.</th>
+              <th>DESCRIÇÃO</th>
+              <th class="num">QTD. NF</th>
+              <th class="num" style="width:105px;">QTD. CONF.</th>
+              <th class="num">DIF.</th>
+              <th style="width:140px;">ENDEREÇO</th>
+              <th style="width:120px;">LPN / LOTE</th>
+              <th class="center" style="width:130px;">LIBERAÇÃO</th>
+              <th>MOTIVO / OBS.</th>
+              <th class="center"></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyItens">
+            <tr><td colspan="11" class="center" style="color:#65758b; padding:20px;">Carregue um XML de NF, clique em "Carregar NF Exemplo" ou adicione itens acima.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Confirmação Final da Nota -->
+    <div class="confirm-banner" id="bannerConfirmacao">
+      <div>
+        <strong id="textoStatusNF">STATUS DO RECEBIMENTO: AGUARDANDO CONFIRMAÇÃO</strong>
+        <p id="detalheStatusNF" style="margin-top:4px; font-size:13px;">Confirme o recebimento da nota para gerar o código de coletor e a etiqueta dos itens.</p>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" onclick="confirmarRecebimentoNota()">✅ Confirmar Recebimento da Nota</button>
+        <button type="button" class="btn" id="btnImprimirEtiqueta" style="display:none;" onclick="imprimirEtiqueta()">🏷️ Imprimir Etiqueta</button>
+      </div>
+    </div>
+
+    <!-- Área da Etiqueta Gerada -->
+    <div class="etiqueta-box" id="painelEtiqueta">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong>🏷️ Etiqueta Gerada para Coletor e Distribuição</strong>
+        <button type="button" class="btn btn-primary" onclick="imprimirEtiqueta()">🖨️ Imprimir Etiqueta Agora</button>
+      </div>
+      <div id="etiqueta-tela-conteudo"></div>
+    </div>
+  </section>
+</main>
+
+<!-- CONTAINER EXCLUSIVO PARA IMPRESSÃO DA ETIQUETA -->
+<section id="etiqueta-print-area"></section>
+
+<!-- LAYOUT PARA IMPRESSÃO DO RELATÓRIO COMPLETO -->
+<section id="print-area">
+  <div class="pdf-header">
+    <img src="./logo.jpeg" alt="Logo Lakatos">
+    <div class="pdf-title">
+      <h2>TERMO DE RECEBIMENTO E LIBERAÇÃO PARA ARMAZENAGEM</h2>
+      <span id="pdfSituacao">RECEBIMENTO CONFERIDO</span>
+    </div>
+    <div style="font-size:11px; text-align:right;">
+      <strong>Emitido em:</strong><br>
+      <span id="pdfDataEmissao"></span>
+    </div>
+  </div>
+
+  <div class="pdf-meta">
+    <div><strong>NF / Série:</strong> <span id="pdfNF">-</span></div>
+    <div><strong>Código Lote:</strong> <span id="pdfCodLote">-</span></div>
+    <div><strong>Fornecedor:</strong> <span id="pdfFornecedor">-</span></div>
+    <div><strong>Conferente:</strong> <span id="pdfConferente">-</span></div>
+  </div>
+
+  <table class="pdf-table">
+    <thead>
+      <tr>
+        <th>COD.</th>
+        <th>DESCRIÇÃO</th>
+        <th class="num">QTD. NF</th>
+        <th class="num">QTD. CONF.</th>
+        <th class="num">DIF.</th>
+        <th>ENDEREÇO</th>
+        <th>LPN / LOTE</th>
+        <th>LIBERAÇÃO</th>
+        <th>OBS.</th>
+      </tr>
+    </thead>
+    <tbody id="pdfTbody"></tbody>
+  </table>
+
+  <div class="pdf-footer">
+    <div class="sign-line">Conferente do Recebimento</div>
+    <div class="sign-line">Responsável pela Armazenagem / Estoque</div>
+  </div>
+</section>
+
+<script>
+let itensRecebimento = [];
+let notaConfirmada = false;
+let codigoGeradoNota = '';
+let payloadCodigoBarras = '';
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('dataRecebimento').value = new Date().toISOString().split('T')[0];
+  atualizarKPIs();
+});
+
+function adicionarItem() {
+  const cod = document.getElementById('addCod').value.trim();
+  const desc = document.getElementById('addDesc').value.trim();
+  const qtdNF = parseFloat(document.getElementById('addQtdNF').value);
+  const end = document.getElementById('addEnd').value.trim();
+
+  if (!cod || !desc || isNaN(qtdNF) || qtdNF <= 0) {
+    alert('Preencha Código, Descrição e Quantidade da NF.');
+    return;
+  }
+
+  itensRecebimento.push({
+    cod,
+    desc,
+    qtdNF,
+    qtdConf: qtdNF,
+    endereco: end,
+    lpn: '',
+    statusLib: 'PENDENTE',
+    obs: ''
+  });
+
+  document.getElementById('addCod').value = '';
+  document.getElementById('addDesc').value = '';
+  document.getElementById('addQtdNF').value = '';
+  document.getElementById('addEnd').value = '';
+
+  renderizarTabela();
+}
+
+function removerItem(index) {
+  itensRecebimento.splice(index, 1);
+  renderizarTabela();
+}
+
+function atualizarQtdConf(index, valor) {
+  const qtd = parseFloat(valor);
+  itensRecebimento[index].qtdConf = isNaN(qtd) ? 0 : qtd;
+  const dif = itensRecebimento[index].qtdConf - itensRecebimento[index].qtdNF;
+  if (dif !== 0 && itensRecebimento[index].statusLib === 'LIBERADO') {
+    itensRecebimento[index].statusLib = 'DIVERGENCIA';
+  }
+  renderizarTabela();
+}
+
+function atualizarCampo(index, campo, valor) {
+  itensRecebimento[index][campo] = valor;
+  if (campo === 'statusLib') {
+    renderizarTabela();
+  } else {
+    atualizarKPIs();
+  }
+}
+
+function conferirTodosIgualNF() {
+  itensRecebimento.forEach(item => {
+    item.qtdConf = item.qtdNF;
+    if (item.statusLib === 'DIVERGENCIA') item.statusLib = 'PENDENTE';
+  });
+  renderizarTabela();
+  mostrarFeedback('Todas as quantidades conferidas igualadas à Qtd. NF.');
+}
+
+function liberarTodosSemDivergencia() {
+  let liberadosCount = 0;
+  itensRecebimento.forEach(item => {
+    const dif = item.qtdConf - item.qtdNF;
+    if (dif === 0 && item.endereco.trim() !== '') {
+      item.statusLib = 'LIBERADO';
+      liberadosCount++;
+    }
+  });
+  renderizarTabela();
+  mostrarFeedback(`${liberadosCount} item(ns) sem divergência e com endereço liberado(s) para armazenagem.`);
+}
+
+function renderizarTabela() {
+  const tbody = document.getElementById('tbodyItens');
+
+  if (itensRecebimento.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="11" class="center" style="color:#65758b; padding:20px;">Nenhum item na lista de conferência.</td></tr>';
+    atualizarKPIs();
+    return;
+  }
+
+  tbody.innerHTML = itensRecebimento.map((item, idx) => {
+    const dif = Number((item.qtdConf - item.qtdNF).toFixed(4));
+    const classeLinha = item.statusLib === 'DIVERGENCIA' || dif !== 0
+      ? 'row-divergencia'
+      : (item.statusLib === 'LIBERADO' ? 'row-liberado' : '');
+
+    return `
+      <tr class="${classeLinha}">
+        <td class="center">${idx + 1}</td>
+        <td><strong>${escapeHtml(item.cod)}</strong></td>
+        <td>${escapeHtml(item.desc)}</td>
+        <td class="num"><strong>${item.qtdNF}</strong></td>
+        <td class="num">
+          <input type="number" step="0.01" value="${item.qtdConf}" onchange="atualizarQtdConf(${idx}, this.value)">
+        </td>
+        <td class="num" style="font-weight:700; color:${dif === 0 ? '#15803d' : '#b91c1c'}">
+          ${dif > 0 ? '+' + dif : dif}
+        </td>
+        <td>
+          <input type="text" value="${escapeHtml(item.endereco)}" placeholder="Ex: 0A1-B02" onchange="atualizarCampo(${idx}, 'endereco', this.value.trim())">
+        </td>
+        <td>
+          <input type="text" value="${escapeHtml(item.lpn)}" placeholder="LPN / Lote" onchange="atualizarCampo(${idx}, 'lpn', this.value.trim())">
+        </td>
+        <td class="center">
+          <select onchange="atualizarCampo(${idx}, 'statusLib', this.value)">
+            <option value="PENDENTE" ${item.statusLib === 'PENDENTE' ? 'selected' : ''}>PENDENTE</option>
+            <option value="LIBERADO" ${item.statusLib === 'LIBERADO' ? 'selected' : ''}>LIBERADO</option>
+            <option value="DIVERGENCIA" ${item.statusLib === 'DIVERGENCIA' ? 'selected' : ''}>DIVERGÊNCIA</option>
+          </select>
+        </td>
+        <td>
+          <input type="text" value="${escapeHtml(item.obs)}" placeholder="Obs. / Motivo" onchange="atualizarCampo(${idx}, 'obs', this.value)">
+        </td>
+        <td class="center">
+          <button type="button" class="btn" style="padding:5px 8px; font-size:15px;" title="Remover" onclick="removerItem(${idx})">×</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  atualizarKPIs();
+}
+
+function atualizarKPIs() {
+  const total = itensRecebimento.length;
+  const liberados = itensRecebimento.filter(i => i.statusLib === 'LIBERADO').length;
+  const divergencias = itensRecebimento.filter(i => i.statusLib === 'DIVERGENCIA' || (i.qtdConf - i.qtdNF) !== 0).length;
+  const pendentes = itensRecebimento.filter(i => i.statusLib === 'PENDENTE').length;
+
+  document.getElementById('kpiTotalItens').textContent = total;
+  document.getElementById('kpiLiberados').textContent = liberados;
+  document.getElementById('kpiDivergencias').textContent = divergencias;
+  document.getElementById('kpiPendentes').textContent = pendentes;
+}
+
+function confirmarRecebimentoNota() {
+  const nf = document.getElementById('nfNumero').value.trim();
+  const forn = document.getElementById('nfFornecedor').value.trim();
+  const conf = document.getElementById('conferenteNome').value.trim();
+
+  if (!nf || !forn || !conf) {
+    alert('Preencha Número da NF, Fornecedor e Nome do Conferente antes de confirmar.');
+    return;
+  }
+
+  if (itensRecebimento.length === 0) {
+    alert('Adicione ou carregue os itens da NF antes de confirmar.');
+    return;
+  }
+
+  const liberadosSemEndereco = itensRecebimento.filter(i => i.statusLib === 'LIBERADO' && !i.endereco.trim());
+  if (liberadosSemEndereco.length > 0) {
+    alert('Existem itens marcados como LIBERADO sem endereço de armazenagem preenchido.');
+    return;
+  }
+
+  // Código curto e limpo para leitura rápida no coletor (ex: NF4821-XJTI)
+  const nfCurta = nf.replace(/^0+/, '') || nf;
+  const sufixo = Math.random().toString(36).substring(2, 6).toUpperCase();
+  codigoGeradoNota = `NF${nfCurta}-${sufixo}`;
+  payloadCodigoBarras = codigoGeradoNota;
+
+  notaConfirmada = true;
+  const banner = document.getElementById('bannerConfirmacao');
+  banner.classList.add('confirmada');
+
+  const libCount = itensRecebimento.filter(i => i.statusLib === 'LIBERADO').length;
+  const divCount = itensRecebimento.filter(i => i.statusLib === 'DIVERGENCIA' || (i.qtdConf - i.qtdNF) !== 0).length;
+
+  document.getElementById('textoStatusNF').textContent = `STATUS DO RECEBIMENTO: NF ${nf} CONFIRMADA | CÓDIGO: ${codigoGeradoNota}`;
+  document.getElementById('detalheStatusNF').textContent =
+    `Conferido por ${conf} em ${document.getElementById('dataRecebimento').value.split('-').reverse().join('/')}. ` +
+    `${libCount} item(ns) liberado(s) para armazenagem | ${divCount} divergência(s).`;
+
+  document.getElementById('btnImprimirEtiqueta').style.display = 'inline-flex';
+  renderizarEtiqueta(nf, forn);
+  mostrarFeedback(`Recebimento confirmado! Código ${codigoGeradoNota} gerado.`);
+}
+
+function montarHtmlEtiqueta(nf, forn) {
+  const linhasItens = itensRecebimento.map(i => `
+    <div class="etiqueta-item-linha">
+      <span><strong>${escapeHtml(i.cod)}</strong> (${escapeHtml(i.qtdConf)}) - ${escapeHtml(i.desc.slice(0, 24))}</span>
+      <strong>${escapeHtml(i.endereco || 'SEM END.')}</strong>
+    </div>
+  `).join('');
+
+  return `
+    <div class="etiqueta-preview">
+      <div class="etiqueta-topo">
+        <strong>NF: ${escapeHtml(nf)}</strong>
+        <span>${escapeHtml(codigoGeradoNota)}</span>
+      </div>
+      <div style="font-size:11px; margin-bottom:6px;">
+        <strong>Forn.:</strong> ${escapeHtml(forn)}
+      </div>
+      <svg class="barcode-svg"></svg>
+      <div class="etiqueta-itens-resumo">
+        <div style="font-weight:700; margin-bottom:3px;">ITENS DA NOTA (${itensRecebimento.length}):</div>
+        ${linhasItens}
+      </div>
+    </div>
+  `;
+}
+
+function renderizarEtiqueta(nf, forn) {
+  const painel = document.getElementById('painelEtiqueta');
+  const telaCont = document.getElementById('etiqueta-tela-conteudo');
+  const printCont = document.getElementById('etiqueta-print-area');
+
+  const html = montarHtmlEtiqueta(nf, forn);
+  telaCont.innerHTML = html;
+  printCont.innerHTML = html;
+  painel.classList.add('ativa');
+
+  document.querySelectorAll('.barcode-svg').forEach(svg => {
+    JsBarcode(svg, payloadCodigoBarras, {
+      format: 'CODE128',
+      width: 2,
+      height: 48,
+      displayValue: true,
+      fontSize: 13,
+      margin: 4
+    });
+  });
+}
+
+function imprimirEtiqueta() {
+  if (!notaConfirmada || !codigoGeradoNota) {
+    alert('Confirme o recebimento da nota primeiro para gerar a etiqueta.');
+    return;
+  }
+  document.body.classList.add('modo-etiqueta');
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove('modo-etiqueta');
+  }, 500);
+}
+
+function carregarXML(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(e.target.result, 'text/xml');
+    const getTag = (tag, parent = doc) => parent.getElementsByTagName(tag)[0]?.textContent?.trim() || '';
+
+    document.getElementById('nfNumero').value = getTag('nNF');
+    document.getElementById('nfSerie').value = getTag('serie') || '1';
+
+    const emit = doc.getElementsByTagName('emit')[0];
+    if (emit) {
+      document.getElementById('nfFornecedor').value = getTag('xNome', emit) || getTag('xFant', emit);
+    }
+
+    const infNFe = doc.getElementsByTagName('infNFe')[0];
+    if (infNFe && infNFe.getAttribute('Id')) {
+      document.getElementById('nfChave').value = infNFe.getAttribute('Id').replace(/^NFe/i, '');
+    }
+
+    const dets = Array.from(doc.getElementsByTagName('det'));
+    itensRecebimento = dets.map(det => {
+      const qtdNF = parseFloat(getTag('qCom', det)) || 0;
+      return {
+        cod: getTag('cProd', det),
+        desc: getTag('xProd', det),
+        qtdNF,
+        qtdConf: qtdNF,
+        endereco: '',
+        lpn: '',
+        statusLib: 'PENDENTE',
+        obs: ''
+      };
+    });
+
+    resetarConfirmacao();
+    renderizarTabela();
+    mostrarFeedback(`XML "${file.name}" carregado com ${itensRecebimento.length} item(ns).`);
+  };
+  reader.readAsText(file);
+}
+
+function carregarDadosExemplo() {
+  document.getElementById('nfNumero').value = '00004821';
+  document.getElementById('nfSerie').value = '1';
+  document.getElementById('nfFornecedor').value = 'Industrial Ferramentas São Paulo Ltda';
+  document.getElementById('nfChave').value = '35261212345678000190550010000048211123456789';
+  document.getElementById('conferenteNome').value = 'Fernando Cauê';
+
+  itensRecebimento = [
+    { cod: '1201020', desc: 'PARAF GEOMET DIN 912 C.C M5X0,8-12', qtdNF: 500, qtdConf: 500, endereco: '1K2-A05', lpn: 'LPN-001', statusLib: 'LIBERADO', obs: '' },
+    { cod: '3004286', desc: 'BROCA MD Ø5,5 3D X 28X66 H6 C/ COBERTURA', qtdNF: 10, qtdConf: 9, endereco: '1H2-D10', lpn: 'LPN-002', statusLib: 'DIVERGENCIA', obs: 'Faltou 1 unidade na caixa' },
+    { cod: '1011409', desc: 'TOMADA PARA TRILHO DIN PAD BR', qtdNF: 20, qtdConf: 20, endereco: '0F1-C00', lpn: 'LPN-003', statusLib: 'LIBERADO', obs: '' }
+  ];
+
+  resetarConfirmacao();
+  renderizarTabela();
+}
+
+function resetarConfirmacao() {
+  notaConfirmada = false;
+  codigoGeradoNota = '';
+  payloadCodigoBarras = '';
+  document.getElementById('bannerConfirmacao').classList.remove('confirmada');
+  document.getElementById('btnImprimirEtiqueta').style.display = 'none';
+  document.getElementById('painelEtiqueta').classList.remove('ativa');
+  document.getElementById('textoStatusNF').textContent = 'STATUS DO RECEBIMENTO: AGUARDANDO CONFIRMAÇÃO';
+  document.getElementById('detalheStatusNF').textContent = 'Confirme o recebimento da nota para gerar o código de coletor e a etiqueta dos itens.';
+}
+
+function exportarArmazenagemExcel() {
+  if (itensRecebimento.length === 0) {
+    alert('Não há itens para exportar.');
+    return;
+  }
+
+  const nf = document.getElementById('nfNumero').value.trim() || 'NF';
+  const forn = document.getElementById('nfFornecedor').value.trim();
+  const dataRec = document.getElementById('dataRecebimento').value.split('-').reverse().join('/');
+  const conf = document.getElementById('conferenteNome').value.trim();
+  const armazem = document.getElementById('armazemDestino').value;
+
+  const linhas = itensRecebimento.map(i => ({
+    'CÓDIGO LOTE / ETIQUETA': codigoGeradoNota || '',
+    'NF': nf,
+    'FORNECEDOR': forn,
+    'DATA RECEBIMENTO': dataRec,
+    'CONFERENTE': conf,
+    'ARMAZÉM': armazem,
+    'COD.': i.cod,
+    'DESCRIÇÃO': i.desc,
+    'QTD. NF': i.qtdNF,
+    'QTD. CONFERIDA': i.qtdConf,
+    'DIFERENÇA': Number((i.qtdConf - i.qtdNF).toFixed(4)),
+    'ENDEREÇO': i.endereco,
+    'LPN / LOTE': i.lpn,
+    'STATUS LIBERAÇÃO': i.statusLib,
+    'OBSERVAÇÃO': i.obs
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(linhas);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'ARMAZENAGEM');
+  XLSX.writeFile(wb, `Liberacao_Armazenagem_NF_${nf}.xlsx`);
+  mostrarFeedback(`Planilha "Liberacao_Armazenagem_NF_${nf}.xlsx" exportada!`);
+}
+
+function imprimirLiberacao() {
+  if (itensRecebimento.length === 0) {
+    alert('Não há itens para imprimir.');
+    return;
+  }
+
+  document.body.classList.remove('modo-etiqueta');
+
+  const agora = new Date();
+  document.getElementById('pdfDataEmissao').textContent =
+    agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  const nf = document.getElementById('nfNumero').value.trim() || '-';
+  const serie = document.getElementById('nfSerie').value.trim() || '-';
+  document.getElementById('pdfNF').textContent = `${nf} (Série ${serie})`;
+  document.getElementById('pdfCodLote').textContent = codigoGeradoNota || 'Não gerado';
+  document.getElementById('pdfFornecedor').textContent = document.getElementById('nfFornecedor').value.trim() || '-';
+  document.getElementById('pdfConferente').textContent = document.getElementById('conferenteNome').value.trim() || '-';
+  document.getElementById('pdfSituacao').textContent = notaConfirmada ? 'RECEBIMENTO CONFIRMADO' : 'CONFERÊNCIA EM ANDAMENTO';
+
+  document.getElementById('pdfTbody').innerHTML = itensRecebimento.map(i => {
+    const dif = Number((i.qtdConf - i.qtdNF).toFixed(4));
+    return `
+      <tr>
+        <td><strong>${escapeHtml(i.cod)}</strong></td>
+        <td>${escapeHtml(i.desc)}</td>
+        <td class="num">${i.qtdNF}</td>
+        <td class="num"><strong>${i.qtdConf}</strong></td>
+        <td class="num">${dif > 0 ? '+' + dif : dif}</td>
+        <td><strong>${escapeHtml(i.endereco)}</strong></td>
+        <td>${escapeHtml(i.lpn)}</td>
+        <td><strong>${escapeHtml(i.statusLib)}</strong></td>
+        <td>${escapeHtml(i.obs)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  window.print();
+}
+
+function mostrarFeedback(msg) {
+  const el = document.getElementById('feedbackMsg');
+  el.textContent = msg;
+  setTimeout(() => { el.textContent = ''; }, 4000);
+}
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+
+</body>
+</html>
