@@ -561,6 +561,9 @@ const CATALOGO_DADOS = {"1121100": ["PINO EXTRATOR TIPO A 4X200", "0A01-C03"], "
 
 let registros = [];
 let ordemAtual = { coluna: null, asc: true };
+let timerBuscaDados = null;
+let reqBuscaAtual = 0;
+let autoPreenchidoDados = false;
 
 function norm(v) {
   return String(v ?? "").trim().toUpperCase();
@@ -580,18 +583,74 @@ function setStatus(msg, isErro = false) {
   el.classList.toggle("erro", isErro);
 }
 
+function aplicarDadosProduto(dados, codigoDigitado) {
+  const campoCodigoAtual = document.getElementById("campoCodigo").value.trim().toUpperCase();
+  if (campoCodigoAtual !== codigoDigitado) return;
+
+  const campoDescr = document.getElementById("campoDescr");
+  const campoEnd = document.getElementById("campoEnd");
+
+  if (dados && dados.encontrado) {
+    if (!campoDescr.value.trim() || autoPreenchidoDados) {
+      campoDescr.value = dados.descricao || "";
+    }
+    if (!campoEnd.value.trim() || autoPreenchidoDados) {
+      campoEnd.value = (dados.endereco || "").toUpperCase();
+    }
+    autoPreenchidoDados = true;
+    setStatus("Dados carregados da aba DADOS.");
+  } else if (autoPreenchidoDados) {
+    campoDescr.value = "";
+    campoEnd.value = "";
+    autoPreenchidoDados = false;
+  }
+}
+
+async function buscarNaAbaDadosPlanilha(codigoDigitado) {
+  if (!GOOGLE_SHEETS_API_URL) return;
+  const idReq = ++reqBuscaAtual;
+
+  try {
+    const url = new URL(GOOGLE_SHEETS_API_URL);
+    url.searchParams.set("action", "buscar_produto");
+    url.searchParams.set("codigo", codigoDigitado);
+    url.searchParams.set("_t", Date.now());
+
+    const resp = await fetch(url.toString(), { cache: "no-store" });
+    if (!resp.ok) return;
+    const dados = await resp.json();
+    if (idReq !== reqBuscaAtual) return;
+    aplicarDadosProduto(dados, codigoDigitado);
+  } catch (_) {
+    // Mantém o que já foi preenchido localmente ou digitado pelo usuário
+  }
+}
+
 function autoPreencherCodigo() {
   const cod = document.getElementById("campoCodigo").value.trim().toUpperCase();
-  if (!cod) return;
-  const item = CATALOGO_DADOS[cod];
-  if (item) {
-    if (!document.getElementById("campoDescr").value.trim()) {
-      document.getElementById("campoDescr").value = item[0] || "";
+  window.clearTimeout(timerBuscaDados);
+
+  if (!cod) {
+    if (autoPreenchidoDados) {
+      document.getElementById("campoDescr").value = "";
+      document.getElementById("campoEnd").value = "";
+      autoPreenchidoDados = false;
     }
-    if (!document.getElementById("campoEnd").value.trim()) {
-      document.getElementById("campoEnd").value = item[1] || "";
-    }
+    return;
   }
+
+  const local = CATALOGO_DADOS[cod];
+  if (local) {
+    aplicarDadosProduto({
+      encontrado: true,
+      descricao: local[0] || "",
+      endereco: local[1] || ""
+    }, cod);
+  }
+
+  timerBuscaDados = window.setTimeout(() => {
+    buscarNaAbaDadosPlanilha(cod);
+  }, 300);
 }
 
 function normalizarLinha(row, idx = 0) {
@@ -713,6 +772,7 @@ function editarItem(id) {
   const item = registros.find(r => String(r.id) === String(id));
   if (!item) return;
 
+  autoPreenchidoDados = false;
   document.getElementById("editId").value = item.id;
   document.getElementById("campoEnd").value = item.end;
   document.getElementById("campoCodigo").value = item.codigo;
@@ -728,6 +788,7 @@ function editarItem(id) {
 }
 
 function cancelarEdicao() {
+  autoPreenchidoDados = false;
   document.getElementById("editId").value = "";
   document.getElementById("btnSalvar").textContent = "✅ Registrar Contagem";
   document.getElementById("btnCancelarEdicao").style.display = "none";
