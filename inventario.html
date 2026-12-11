@@ -653,6 +653,17 @@ function autoPreencherCodigo() {
   }, 300);
 }
 
+function extrairStatus(row) {
+  const raw = row.STATUS ?? row.status ?? row.Status ?? row.SIT ?? row.sit ?? "";
+  const cleaned = norm(raw);
+  if (["C", "F", "P", "D"].includes(cleaned)) return cleaned;
+  if (cleaned.startsWith("CONT")) return "C";
+  if (cleaned.startsWith("FIN")) return "F";
+  if (cleaned.startsWith("PEND")) return "P";
+  if (cleaned.startsWith("DIV")) return "D";
+  return cleaned || "C";
+}
+
 function normalizarLinha(row, idx = 0) {
   const qntNum = Number(row["QNT."] ?? row.QNT ?? row.qnt ?? row.quantidade ?? 0);
   return {
@@ -661,7 +672,7 @@ function normalizarLinha(row, idx = 0) {
     codigo: String(row.CODIGO ?? row.codigo ?? row["COD."] ?? "").trim(),
     descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? row.descricao ?? "").trim(),
     qnt: Number.isNaN(qntNum) ? 0 : qntNum,
-    status: norm(row.STATUS ?? row.status) || "C",
+    status: extrairStatus(row),
     obs: String(row.OBS ?? row.obs ?? row.observacoes ?? "").trim(),
     data: String(row.DATA ?? row.data ?? "").trim()
   };
@@ -719,6 +730,8 @@ async function sincronizarGoogleSheets() {
 async function salvarContagem(event) {
   event.preventDefault();
 
+  const statusSelecionado = norm(document.getElementById("campoStatus").value) || "C";
+
   const payload = {
     action: "salvar_inventario",
     id: document.getElementById("editId").value.trim(),
@@ -726,7 +739,8 @@ async function salvarContagem(event) {
     codigo: document.getElementById("campoCodigo").value.trim(),
     descr: document.getElementById("campoDescr").value.trim(),
     qnt: Number(document.getElementById("campoQnt").value || 0),
-    status: document.getElementById("campoStatus").value,
+    status: statusSelecionado,
+    STATUS: statusSelecionado,
     obs: document.getElementById("campoObs").value.trim(),
     data: document.getElementById("campoData").value || new Date().toISOString().slice(0, 10)
   };
@@ -758,6 +772,7 @@ async function salvarContagem(event) {
 
     cancelarEdicao();
     document.getElementById("formInventario").reset();
+    document.getElementById("campoStatus").value = "C";
     document.getElementById("campoData").value = new Date().toISOString().slice(0, 10);
     setStatus("Contagem registrada com sucesso.");
     await sincronizarGoogleSheets();
