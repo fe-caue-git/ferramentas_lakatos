@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Separação — Ferramentas Lakatos</title>
+<style>
+:root{--blue:#201c1c;--navy:#000000;--accent:#dc2626;--bg:#f3f6fa;--line:#dce4ed;--muted:#65758b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1d2938}
+
+header {
+  background: var(--navy);
+  color: #fff;
+  height: 64px;
+  padding: 0 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: visible;
+  position: relative;
+  z-index: 10;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.header-logo {
+  height: 70px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  border-radius: 6px;
+  position: relative;
+  top: 4px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.back-btn {
+  text-decoration: none;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.back-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.header-k {
+  align-self: flex-start;
+  height: 64px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  margin-right: 60px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.portal-wrap {
+  max-width: 1340px;
+  margin: 28px auto 40px;
+  padding: 0 18px;
+}
+
+.portal-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(28, 53, 80, 0.05);
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.portal-card h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--navy);
+}
+
+.portal-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.view-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.action-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.print-btn {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+
+.print-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.kpi-card span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.kpi-card strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 4px;
+  color: var(--navy);
+}
+
+.kpi-card.pendente strong { color: #d97706; }
+.kpi-card.resolvido strong { color: #16a34a; }
+.kpi-card.alerta strong { color: #dc2626; }
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.filter-bar input, .filter-bar select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  background: #fff;
+  color: #1d2938;
+}
+
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead {
+  background: var(--navy);
+  color: #fff;
+}
+
+th {
+  text-align: left;
+  padding: 12px 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+th:hover {
+  background: #201c1c;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+tbody tr:nth-child(even) {
+  background: #f9fbfd;
+}
+
+tbody tr:hover {
+  background: #f1f5f9;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.st-pendente {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.st-resolvido {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.motivo-pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.motivo-nao-encontrado {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.motivo-saldo {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.motivo-inventario {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.motivo-verificar {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.end-code {
+  font-family: monospace;
+  font-weight: 700;
+  background: #f1f5f9;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.print-only-header {
+  display: none;
+}
+
+@media(max-width:900px) {
+  .filter-bar { grid-template-columns: 1fr 1fr; }
+}
+
+@media(max-width:760px) {
+  header { padding: 0 15px; }
+  .header-k { margin-right: 0; }
+  .filter-bar { grid-template-columns: 1fr; }
+}
+
+/* Estilos exclusivos para impressão */
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  header,
+  .no-print,
+  .filter-bar,
+  .kpi-row {
+    display: none !important;
+  }
+  .portal-wrap {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .portal-card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .print-only-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .print-only-header h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: #000;
+  }
+  .print-only-header p {
+    margin: 0;
+    font-size: 11px;
+    color: #333;
+  }
+  .table-container {
+    overflow: visible;
+    border: 1px solid #999;
+    border-radius: 0;
+  }
+  table {
+    font-size: 10px;
+  }
+  th {
+    background: #000 !important;
+    color: #fff !important;
+    padding: 6px 8px;
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #ccc;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="./index.html" class="header-brand" title="Voltar ao início">
+    <img src="./logo.jpeg" alt="Logo" class="header-logo">
+  </a>
+  <div class="header-actions">
+    <a href="./index.html" class="back-btn">← Voltar ao Portal</a>
+    <img src="./k.jpeg" alt="k" class="header-k">
+  </div>
+</header>
+
+<main class="portal-wrap">
+  <section class="portal-card">
+    <div class="print-only-header">
+      <div>
+        <h2>Mapa de Separação — Ferramentas Lakatos</h2>
+        <p id="resumoFiltroImpressao">Filtros: Todos os registros</p>
+      </div>
+      <div style="text-align:right; font-size:11px;">
+        <div id="dataImpressao"></div>
+        <div id="qtdImpressao"></div>
+      </div>
+    </div>
+
+    <div class="top-header no-print">
+      <div>
+        <h1>📦 Mapa de Separação — Pendências</h1>
+        <p id="fonteInfo">Consulta sincronizada com a planilha do Google Sheets (somente visualização).</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="view-badge">👁️ Somente Visualização</span>
+        <button type="button" class="action-btn" onclick="carregarDoGoogleSheets()" title="Atualizar dados da planilha">🔄 Atualizar</button>
+        <button type="button" class="action-btn print-btn" onclick="imprimirListaFiltrada()">🖨️ Imprimir Lista Filtrada</button>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <span>Total de Itens</span>
+        <strong id="kpiTotal">0</strong>
+      </div>
+      <div class="kpi-card pendente">
+        <span>Pendentes</span>
+        <strong id="kpiPendentes">0</strong>
+      </div>
+      <div class="kpi-card resolvido">
+        <span>Resolvidos</span>
+        <strong id="kpiResolvidos">0</strong>
+      </div>
+      <div class="kpi-card alerta">
+        <span>Não Encontrados</span>
+        <strong id="kpiNaoEncontrados">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Falta Saldo Sistema</span>
+        <strong id="kpiFaltaSaldo">0</strong>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="buscaGeral" placeholder="Pesquisar por SA, Código, Descrição, Lista, Endereço ou Motivo...">
+      <select id="filtroStatus">
+        <option value="">Todos os Status</option>
+        <option value="PENDENTE">PENDENTE</option>
+        <option value="RESOLVIDO">RESOLVIDO</option>
+      </select>
+      <select id="filtroMotivo">
+        <option value="">Todos os Motivos</option>
+      </select>
+      <select id="filtroLista">
+        <option value="">Todas as Listas</option>
+      </select>
+      <button type="button" class="action-btn" onclick="limparFiltros()">Limpar</button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="ordenar('sa')">SA <span class="no-print">↕</span></th>
+            <th onclick="ordenar('cod')">COD. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('qnt')">QNT <span class="no-print">↕</span></th>
+            <th onclick="ordenar('descr')">DESCR. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('lista')">LISTA <span class="no-print">↕</span></th>
+            <th onclick="ordenar('end')">END. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('status')">STATUS <span class="no-print">↕</span></th>
+            <th onclick="ordenar('motivo')">MOTIVO/OBSERVAÇÃO <span class="no-print">↕</span></th>
+            <th onclick="ordenar('registro')">REGISTRO <span class="no-print">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabela"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+// Cole aqui a URL do seu Web App do Google Apps Script ou JSON publicado do Google Sheets
+const GOOGLE_SHEETS_API_URL = "";
+
+let registros = [{"sa": "325083", "cod": "2413015", "qnt": 3, "descr": "BARRAMENTO 220A L=170MM", "lista": "ele818", "end": "1H2-A03", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325083", "cod": "2413322", "qnt": 5, "descr": "BARRAMENTO 220A 294MM", "lista": "ele818", "end": "1S2-G06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325081", "cod": "1001507", "qnt": 7, "descr": "CONTATO 1NA P/BOTAO COMANDO SIEMENS", "lista": "ele818", "end": "1W1-I06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325081", "cod": "1003167", "qnt": 14, "descr": "CABO PUR MM12R FM12R 5000MM", "lista": "ele818", "end": "1W1-D02", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325086", "cod": "1106310", "qnt": 1, "descr": "ARMARIO 1000X1800X400 - TS8 8084500", "lista": "rit818", "end": "0C1-A04 - 0F1-B04", "status": "RESOLVIDO", "motivo": "EM INVENTARIO", "registro": "04/11/2026"}, {"sa": "325086", "cod": "1106314", "qnt": 1, "descr": "ARM C-RECORTE 1000X1800X400-TS8 8084500", "lista": "rit818", "end": "0D2-C04 - 0D3-A04", "status": "RESOLVIDO", "motivo": "EM INVENTARIO", "registro": "04/11/2026"}, {"sa": "325152", "cod": "2426014", "qnt": 2, "descr": "ARRUELA FIXA M8", "lista": "emp868", "end": "1R2-F09", "status": "PENDENTE", "motivo": "SEPARADO, MAS FALTA SALDO NO SISTEMA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2406230", "qnt": 1, "descr": "ESTRUT FRN 3600X940 C-REG P700", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "1014023", "qnt": 20, "descr": "BARRAMENTO TIPO O(2620MMX12...", "lista": "for868", "end": "0A1-B00", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2405997", "qnt": 3, "descr": "PROT FORNO 2600X940 INF", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2440158", "qnt": 1, "descr": "PROT 2 FORNO 3600X940 FORNO INF", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325181", "cod": "2426014", "qnt": 2, "descr": "ARRUELA FIXA M8", "lista": "emp818", "end": "1R2-F09", "status": "PENDENTE", "motivo": "SEPARADO, MAS FALTA SALDO NO SISTEMA", "registro": "08/12/2026"}, {"sa": "325181", "cod": "2213067", "qnt": 2, "descr": "SUB PL PRS PLAST EMP 830X660 C", "lista": "emp818", "end": "0B3-B00", "status": "RESOLVIDO", "motivo": "VERIFICAR NA MONTAGEM", "registro": ""}, {"sa": "325181", "cod": "2319017", "qnt": 2, "descr": "CM BUCHA MOV ESTEIRA", "lista": "emp818", "end": "", "status": "PENDENTE", "motivo": "FALTA SALDO NO SISTEMA", "registro": "08/12/2026"}, {"sa": "325181", "cod": "2213074", "qnt": 1, "descr": "N BASE CENT 4GUIAS EMP FUND", "lista": "emp818", "end": "MONTAGEM", "status": "RESOLVIDO", "motivo": "VERIFICAR NA MONTAGEM", "registro": ""}, {"sa": "325238", "cod": "1312020", "qnt": 2, "descr": "RODIZIO FIXO 75MM 80KG", "lista": "est898", "end": "0B3-B01", "status": "RESOLVIDO", "motivo": "PEÇA DE FORNECEDOR ERRDO NO ESTOQUE", "registro": "09/12/2026"}, {"sa": "325214", "cod": "2402493", "qnt": 1, "descr": "SUPORTE SENSOR PLASTICO FINAL", "lista": "818mn*", "end": "1J2-I06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "09/12/2026"}, {"sa": "325214", "cod": "1214206", "qnt": 4, "descr": "ARRUELA MB 6", "lista": "818mn*", "end": "1M2-C09", "status": "RESOLVIDO", "motivo": "NAO ENCONTRADO", "registro": "09/12/2026"}];
+let ordemAtual = { coluna: null, asc: true };
+
+function norm(v) {
+  return String(v || "").trim().toUpperCase();
+}
+
+function preencherFiltros() {
+  const selMotivo = document.getElementById("filtroMotivo");
+  const selLista = document.getElementById("filtroLista");
+  const mAtual = selMotivo.value;
+  const lAtual = selLista.value;
+
+  const motivos = [...new Set(registros.map(r => norm(r.motivo)).filter(Boolean))].sort();
+  const listas = [...new Set(registros.map(r => String(r.lista || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+
+  selMotivo.innerHTML = '<option value="">Todos os Motivos</option>' +
+    motivos.map(m => `<option value="${m}">${m}</option>`).join("");
+  selLista.innerHTML = '<option value="">Todas as Listas</option>' +
+    listas.map(l => `<option value="${l}">${l}</option>`).join("");
+
+  selMotivo.value = mAtual;
+  selLista.value = lAtual;
+}
+
+function classeMotivo(motivo) {
+  const m = norm(motivo);
+  if (m.includes("NAO ENCONTRADO") || m.includes("NÃO ENCONTRADO")) return "motivo-pill motivo-nao-encontrado";
+  if (m.includes("FALTA SALDO")) return "motivo-pill motivo-saldo";
+  if (m.includes("INVENTARIO") || m.includes("INVENTÁRIO")) return "motivo-pill motivo-inventario";
+  if (m.includes("VERIFICAR") || m.includes("ERRDO") || m.includes("ERRADO")) return "motivo-pill motivo-verificar";
+  return "motivo-pill";
+}
+
+function obterRegistrosFiltrados() {
+  const termo = norm(document.getElementById("buscaGeral").value);
+  const st = norm(document.getElementById("filtroStatus").value);
+  const mot = norm(document.getElementById("filtroMotivo").value);
+  const lst = document.getElementById("filtroLista").value;
+
+  let filtrados = registros.filter(r => {
+    if (st && norm(r.status) !== st) return false;
+    if (mot && norm(r.motivo) !== mot) return false;
+    if (lst && String(r.lista || "").trim() !== lst) return false;
+    if (termo) {
+      const textoLinha = `${r.sa} ${r.cod} ${r.descr} ${r.lista} ${r.end} ${r.status} ${r.motivo} ${r.registro}`.toUpperCase();
+      if (!textoLinha.includes(termo)) return false;
+    }
+    return true;
+  });
+
+  if (ordemAtual.coluna) {
+    const c = ordemAtual.coluna;
+    filtrados.sort((a, b) => {
+      const va = a[c] ?? "";
+      const vb = b[c] ?? "";
+      if (typeof va === "number" && typeof vb === "number") {
+        return ordemAtual.asc ? va - vb : vb - va;
+      }
+      return ordemAtual.asc
+        ? String(va).localeCompare(String(vb), "pt-BR", { numeric: true })
+        : String(vb).localeCompare(String(va), "pt-BR", { numeric: true });
+    });
+  }
+
+  return filtrados;
+}
+
+function atualizarTabela() {
+  const filtrados = obterRegistrosFiltrados();
+
+  document.getElementById("kpiTotal").textContent = filtrados.length;
+  document.getElementById("kpiPendentes").textContent = filtrados.filter(r => norm(r.status) === "PENDENTE").length;
+  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => norm(r.status) === "RESOLVIDO").length;
+  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.motivo).includes("NAO ENCONTRADO") || norm(r.motivo).includes("NÃO ENCONTRADO")).length;
+  document.getElementById("kpiFaltaSaldo").textContent = filtrados.filter(r => norm(r.motivo).includes("FALTA SALDO")).length;
+
+  const tbody = document.getElementById("corpoTabela");
+  if (filtrados.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado para os filtros selecionados.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtrados.map(r => {
+    const statusNorm = norm(r.status);
+    const stClass = statusNorm === "RESOLVIDO" ? "st-resolvido" : "st-pendente";
+    return `
+      <tr>
+        <td><strong>${r.sa || "—"}</strong></td>
+        <td><strong>${r.cod || "—"}</strong></td>
+        <td>${r.qnt !== "" ? r.qnt : "—"}</td>
+        <td>${r.descr || "—"}</td>
+        <td>${r.lista || "—"}</td>
+        <td>${r.end ? `<span class="end-code">${r.end}</span>` : "—"}</td>
+        <td><span class="status-pill ${stClass}">${statusNorm || "—"}</span></td>
+        <td>${r.motivo ? `<span class="${classeMotivo(r.motivo)}">${r.motivo}</span>` : "—"}</td>
+        <td style="white-space:nowrap;">${r.registro || "—"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function ordenar(coluna) {
+  if (ordemAtual.coluna === coluna) {
+    ordemAtual.asc = !ordemAtual.asc;
+  } else {
+    ordemAtual.coluna = coluna;
+    ordemAtual.asc = true;
+  }
+  atualizarTabela();
+}
+
+function limparFiltros() {
+  document.getElementById("buscaGeral").value = "";
+  document.getElementById("filtroStatus").value = "";
+  document.getElementById("filtroMotivo").value = "";
+  document.getElementById("filtroLista").value = "";
+  atualizarTabela();
+}
+
+function imprimirListaFiltrada() {
+  const filtrados = obterRegistrosFiltrados();
+  const partesFiltro = [];
+
+  const busca = document.getElementById("buscaGeral").value.trim();
+  const status = document.getElementById("filtroStatus").value;
+  const motivo = document.getElementById("filtroMotivo").value;
+  const lista = document.getElementById("filtroLista").value;
+
+  if (status) partesFiltro.push(`Status: ${status}`);
+  if (motivo) partesFiltro.push(`Motivo: ${motivo}`);
+  if (lista) partesFiltro.push(`Lista: ${lista}`);
+  if (busca) partesFiltro.push(`Busca: "${busca}"`);
+
+  document.getElementById("resumoFiltroImpressao").textContent =
+    partesFiltro.length ? `Filtros aplicados — ${partesFiltro.join(" | ")}` : "Filtros aplicados — Todos os registros";
+
+  const agora = new Date();
+  document.getElementById("dataImpressao").textContent =
+    `Emitido em: ${agora.toLocaleDateString("pt-BR")} às ${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  document.getElementById("qtdImpressao").textContent = `Total impresso: ${filtrados.length} item(ns)`;
+
+  window.print();
+}
+
+async function carregarDoGoogleSheets() {
+  if (!GOOGLE_SHEETS_API_URL) {
+    document.getElementById("fonteInfo").textContent =
+      "Configure a constante GOOGLE_SHEETS_API_URL no código para buscar direto do Google Sheets.";
+    return;
+  }
+  const info = document.getElementById("fonteInfo");
+  info.textContent = "Sincronizando dados com o Google Sheets...";
+  try {
+    const resp = await fetch(GOOGLE_SHEETS_API_URL);
+    const json = await resp.json();
+    const linhas = Array.isArray(json) ? json : (json.linhas || json.data || []);
+
+    registros = linhas.map(row => {
+      let st = norm(row.STATUS || row.status);
+      if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
+      return {
+        sa: String(row.SA ?? row.sa ?? "").trim(),
+        cod: String(row["COD."] ?? row.COD ?? row.cod ?? "").trim(),
+        qnt: row.QNT ?? row.qnt ?? "",
+        descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? "").trim(),
+        lista: String(row.LISTA ?? row.SOLICIT ?? row.lista ?? "").trim(),
+        end: String(row["END."] ?? row.END ?? row.end ?? "").trim(),
+        status: st,
+        motivo: String(row["MOTIVO/OBSERVAÇÃO"] ?? row["OBSERVAÇÃO"] ?? row.motivo ?? "").trim(),
+        registro: String(row.REGISTRO ?? row.DATA ?? row.registro ?? "").trim()
+      };
+    });
+
+    info.textContent = `Atualizado do Google Sheets às ${new Date().toLocaleTimeString("pt-BR")} (somente visualização).`;
+    preencherFiltros();
+    atualizarTabela();
+  } catch (err) {
+    info.textContent = "Não foi possível atualizar do Google Sheets: " + err.message;
+  }
+}
+
+["buscaGeral", "filtroStatus", "filtroMotivo", "filtroLista"].forEach(id => {
+  document.getElementById(id).addEventListener("input", atualizarTabela);
+  document.getElementById(id).addEventListener("change", atualizarTabela);
+});
+
+preencherFiltros();
+atualizarTabela();
+if (GOOGLE_SHEETS_API_URL) {
+  carregarDoGoogleSheets();
+}
+</script>
+
+</body>
+</html>

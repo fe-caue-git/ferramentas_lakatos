@@ -3,19 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mapa de Separação - Ferramentas Lakatos</title>
-<!-- Biblioteca SheetJS para ler a aba SEPARAÇÃO diretamente do Excel -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<title>Mapa de Separação — Ferramentas Lakatos</title>
 <style>
-:root{
-  --blue:#201c1c;
-  --navy:#000000;
-  --bg:#f3f6fa;
-  --line:#dce4ed;
-  --muted:#65758b;
-  --red:#dc2626;
-  --red-dark:#b91c1c;
-}
+:root{--blue:#201c1c;--navy:#000000;--accent:#dc2626;--bg:#f3f6fa;--line:#dce4ed;--muted:#65758b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1d2938}
 
@@ -53,6 +43,29 @@ header {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.back-btn {
+  text-decoration: none;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.back-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 .header-k {
   align-self: flex-start;
   height: 64px;
@@ -60,13 +73,12 @@ header {
   max-width: none;
   object-fit: contain;
   display: block;
-  margin-left: auto;
   margin-right: 60px;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
 }
 
 .portal-wrap {
-  max-width: 1120px;
+  max-width: 1340px;
   margin: 28px auto 40px;
   padding: 0 18px;
 }
@@ -77,15 +89,14 @@ header {
   border-radius: 14px;
   padding: 24px;
   box-shadow: 0 4px 18px rgba(28, 53, 80, 0.05);
-  margin-bottom: 20px;
 }
 
-.top-bar {
+.top-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
   margin-bottom: 18px;
 }
 
@@ -101,12 +112,23 @@ header {
   color: var(--muted);
 }
 
-.btn {
+.view-badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
-  text-decoration: none;
   background: #fff;
   color: var(--navy);
   border: 1px solid var(--line);
@@ -118,78 +140,74 @@ header {
   transition: .2s;
 }
 
-.btn:hover {
-  background: var(--red);
+.action-btn:hover {
+  background: var(--accent);
   color: #fff;
-  border-color: var(--red);
+  border-color: var(--accent);
 }
 
-.btn-primary {
-  background: var(--red);
+.print-btn {
+  background: var(--navy);
   color: #fff;
-  border-color: var(--red);
+  border-color: var(--navy);
 }
 
-.btn-primary:hover {
-  background: var(--red-dark);
-  border-color: var(--red-dark);
+.print-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.controls-grid {
+.kpi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
-  padding: 16px;
-  background: #f8fafc;
-  border: 1px solid var(--line);
-  border-radius: 10px;
   margin-bottom: 18px;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+.kpi-card {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
 }
 
-.field label {
-  font-size: 12px;
+.kpi-card span {
+  display: block;
+  font-size: 11px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
 }
 
-.field input, .field select {
-  padding: 9px 11px;
+.kpi-card strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 4px;
+  color: var(--navy);
+}
+
+.kpi-card.pendente strong { color: #d97706; }
+.kpi-card.resolvido strong { color: #16a34a; }
+.kpi-card.alerta strong { color: #dc2626; }
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.filter-bar input, .filter-bar select {
+  width: 100%;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 9px;
   font-size: 13px;
   background: #fff;
   color: #1d2938;
 }
 
-.field input:focus, .field select:focus {
-  outline: none;
-  border-color: var(--red);
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.toolbar-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.table-wrap {
+.table-container {
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -201,174 +219,176 @@ table {
   font-size: 13px;
 }
 
-thead th {
-  background: #f1f5f9;
-  color: var(--navy);
-  text-align: left;
-  padding: 11px 12px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 700;
+thead {
+  background: var(--navy);
+  color: #fff;
 }
 
-tbody td {
-  padding: 8px 10px;
+th {
+  text-align: left;
+  padding: 12px 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+th:hover {
+  background: #201c1c;
+}
+
+td {
+  padding: 10px 12px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 
-tbody tr:last-child td {
-  border-bottom: none;
+tbody tr:nth-child(even) {
+  background: #f9fbfd;
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: #f1f5f9;
 }
 
-td input {
-  width: 100%;
-  padding: 6px 8px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-size: 13px;
-  background: transparent;
-  color: #1d2938;
-}
-
-td input:focus {
-  background: #fff;
-  border-color: var(--line);
-  outline: none;
-}
-
-.col-cod { width: 130px; }
-.col-qnt { width: 90px; }
-.col-end { width: 170px; }
-.col-act { width: 48px; text-align: center; }
-
-.btn-del {
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  font-weight: bold;
-  font-size: 16px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
-}
-
-.btn-del:hover {
-  background: #fee2e2;
-  color: var(--red);
-}
-
-.status-badge {
-  font-size: 12px;
-  color: var(--muted);
+.status-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-/* Área oculta na tela, visível apenas na impressão / geração de PDF */
-#print-area {
+.st-pendente {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.st-resolvido {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.motivo-pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.motivo-nao-encontrado {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.motivo-saldo {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.motivo-inventario {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.motivo-verificar {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.end-code {
+  font-family: monospace;
+  font-weight: 700;
+  background: #f1f5f9;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.print-only-header {
   display: none;
 }
 
-@media (max-width:760px) {
-  header { padding: 15px; }
-  .header-k { margin-right: 10px; }
+@media(max-width:900px) {
+  .filter-bar { grid-template-columns: 1fr 1fr; }
 }
 
-/* ESTILOS DE IMPRESSÃO (PDF DO MAPA DE SEPARAÇÃO) */
+@media(max-width:760px) {
+  header { padding: 0 15px; }
+  .header-k { margin-right: 0; }
+  .filter-bar { grid-template-columns: 1fr; }
+}
+
+/* Estilos exclusivos para impressão */
 @media print {
   @page {
-    size: A4 portrait;
-    margin: 12mm;
+    size: landscape;
+    margin: 10mm;
   }
   body {
-    background: #fff;
-    color: #000;
-  }
-  header, .portal-wrap {
-    display: none !important;
-  }
-  #print-area {
-    display: block !important;
-    width: 100%;
-  }
-  .pdf-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #000;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-  }
-  .pdf-header img {
-    height: 44px;
-    object-fit: contain;
-  }
-  .pdf-title {
-    text-align: center;
-  }
-  .pdf-title h2 {
-    margin: 0;
-    font-size: 18px;
-    letter-spacing: 0.5px;
-  }
-  .pdf-title span {
-    font-size: 11px;
-    color: #444;
-  }
-  .pdf-meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-    border: 1px solid #000;
-    padding: 8px 10px;
-    margin-bottom: 14px;
-    font-size: 11px;
-  }
-  .pdf-meta div strong {
-    display: inline-block;
-    margin-right: 4px;
-  }
-  .pdf-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11px;
-  }
-  .pdf-table th, .pdf-table td {
-    border: 1px solid #000;
-    padding: 6px 8px;
-    text-align: left;
-  }
-  .pdf-table th {
-    background: #eaeaea !important;
+    background: #fff !important;
+    color: #000 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    font-weight: 700;
-    text-transform: uppercase;
   }
-  .pdf-table td.center, .pdf-table th.center {
-    text-align: center;
+  header,
+  .no-print,
+  .filter-bar,
+  .kpi-row {
+    display: none !important;
   }
-  .check-box {
-    display: inline-block;
-    width: 13px;
-    height: 13px;
-    border: 1.5px solid #000;
+  .portal-wrap {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
   }
-  .pdf-footer {
-    margin-top: 24px;
+  .portal-card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .print-only-header {
     display: flex;
     justify-content: space-between;
-    gap: 24px;
-    font-size: 11px;
+    align-items: flex-end;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
   }
-  .sign-line {
-    flex: 1;
-    border-top: 1px solid #000;
-    padding-top: 4px;
-    text-align: center;
+  .print-only-header h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: #000;
+  }
+  .print-only-header p {
+    margin: 0;
+    font-size: 11px;
+    color: #333;
+  }
+  .table-container {
+    overflow: visible;
+    border: 1px solid #999;
+    border-radius: 0;
+  }
+  table {
+    font-size: 10px;
+  }
+  th {
+    background: #000 !important;
+    color: #fff !important;
+    padding: 6px 8px;
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #ccc;
+  }
+  tr {
+    page-break-inside: avoid;
   }
 }
 </style>
@@ -379,278 +399,292 @@ td input:focus {
   <a href="./index.html" class="header-brand" title="Voltar ao início">
     <img src="./logo.jpeg" alt="Logo" class="header-logo">
   </a>
-  <img src="./k.jpeg" alt="k" class="header-k">
+  <div class="header-actions">
+    <a href="./index.html" class="back-btn">← Voltar ao Portal</a>
+    <img src="./k.jpeg" alt="k" class="header-k">
+  </div>
 </header>
 
 <main class="portal-wrap">
   <section class="portal-card">
-    <div class="top-bar">
+    <div class="print-only-header">
       <div>
-        <h1>📦 Mapa de Separação</h1>
-        <p>Importe a planilha (aba <strong>SEPARAÇÃO</strong>) ou preencha os itens para gerar o PDF.</p>
+        <h2>Mapa de Separação — Ferramentas Lakatos</h2>
+        <p id="resumoFiltroImpressao">Filtros: Todos os registros</p>
       </div>
-      <div class="toolbar-group">
-        <a href="./index.html" class="btn">← Voltar</a>
-        <button type="button" class="btn btn-primary" onclick="gerarPDF()">🖨️ Gerar PDF</button>
-      </div>
-    </div>
-
-    <!-- Importação e Filtros da Planilha -->
-    <div class="controls-grid">
-      <div class="field">
-        <label for="excelFile">Importar Excel (.xlsx)</label>
-        <input type="file" id="excelFile" accept=".xlsx, .xls" onchange="lerPlanilha(event)">
-      </div>
-      <div class="field">
-        <label for="filtroSA">Filtrar por S.A.</label>
-        <select id="filtroSA" onchange="aplicarFiltros()">
-          <option value="TODOS">Todas as S.A.s</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtroStatus">Filtrar por Status</label>
-        <select id="filtroStatus" onchange="aplicarFiltros()">
-          <option value="TODOS">Todos os Status</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="inputSeparador">Separador (opcional no PDF)</label>
-        <input type="text" id="inputSeparador" placeholder="Nome do separador">
+      <div style="text-align:right; font-size:11px;">
+        <div id="dataImpressao"></div>
+        <div id="qtdImpressao"></div>
       </div>
     </div>
 
-    <!-- Ações da Tabela -->
-    <div class="toolbar">
-      <div class="toolbar-group">
-        <button type="button" class="btn" onclick="adicionarLinha()">+ Adicionar Item</button>
-        <button type="button" class="btn" onclick="ordenarPorEndereco()">↕️ Ordenar por Endereço</button>
-        <button type="button" class="btn" onclick="limparTabela()">🗑️ Limpar Lista</button>
+    <div class="top-header no-print">
+      <div>
+        <h1>📦 Mapa de Separação — Pendências</h1>
+        <p id="fonteInfo">Consulta sincronizada com a planilha do Google Sheets (somente visualização).</p>
       </div>
-      <span class="status-badge" id="contadorItens">0 itens na lista</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="view-badge">👁️ Somente Visualização</span>
+        <button type="button" class="action-btn" onclick="carregarDoGoogleSheets()" title="Atualizar dados da planilha">🔄 Atualizar</button>
+        <button type="button" class="action-btn print-btn" onclick="imprimirListaFiltrada()">🖨️ Imprimir Lista Filtrada</button>
+      </div>
     </div>
 
-    <!-- Tabela Editável -->
-    <div class="table-wrap">
-      <table id="tabelaItens">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <span>Total de Itens</span>
+        <strong id="kpiTotal">0</strong>
+      </div>
+      <div class="kpi-card pendente">
+        <span>Pendentes</span>
+        <strong id="kpiPendentes">0</strong>
+      </div>
+      <div class="kpi-card resolvido">
+        <span>Resolvidos</span>
+        <strong id="kpiResolvidos">0</strong>
+      </div>
+      <div class="kpi-card alerta">
+        <span>Não Encontrados</span>
+        <strong id="kpiNaoEncontrados">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Falta Saldo Sistema</span>
+        <strong id="kpiFaltaSaldo">0</strong>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="buscaGeral" placeholder="Pesquisar por SA, Código, Descrição, Lista, Endereço ou Motivo...">
+      <select id="filtroStatus">
+        <option value="">Todos os Status</option>
+        <option value="PENDENTE">PENDENTE</option>
+        <option value="RESOLVIDO">RESOLVIDO</option>
+      </select>
+      <select id="filtroMotivo">
+        <option value="">Todos os Motivos</option>
+      </select>
+      <select id="filtroLista">
+        <option value="">Todas as Listas</option>
+      </select>
+      <button type="button" class="action-btn" onclick="limparFiltros()">Limpar</button>
+    </div>
+
+    <div class="table-container">
+      <table>
         <thead>
           <tr>
-            <th class="col-cod">COD.</th>
-            <th class="col-qnt">QNT.</th>
-            <th>DESC.</th>
-            <th class="col-end">ENDEREÇO</th>
-            <th class="col-act"></th>
+            <th onclick="ordenar('sa')">SA <span class="no-print">↕</span></th>
+            <th onclick="ordenar('cod')">COD. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('qnt')">QNT <span class="no-print">↕</span></th>
+            <th onclick="ordenar('descr')">DESCR. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('lista')">LISTA <span class="no-print">↕</span></th>
+            <th onclick="ordenar('end')">END. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('status')">STATUS <span class="no-print">↕</span></th>
+            <th onclick="ordenar('motivo')">MOTIVO/OBSERVAÇÃO <span class="no-print">↕</span></th>
+            <th onclick="ordenar('registro')">REGISTRO <span class="no-print">↕</span></th>
           </tr>
         </thead>
-        <tbody id="tbodyItens">
-          <!-- Linhas inseridas via JS -->
-        </tbody>
+        <tbody id="corpoTabela"></tbody>
       </table>
     </div>
   </section>
 </main>
 
-<!-- LAYOUT DO PDF DE MAPA DE SEPARAÇÃO -->
-<section id="print-area">
-  <div class="pdf-header">
-    <img src="./logo.jpeg" alt="Logo Lakatos">
-    <div class="pdf-title">
-      <h2>MAPA DE SEPARAÇÃO</h2>
-      <span id="pdfSubtitulo">ALMOXARIFADO / LOGÍSTICA</span>
-    </div>
-    <div style="font-size:11px; text-align:right;">
-      <strong>Emissão:</strong><br>
-      <span id="pdfDataEmissao"></span>
-    </div>
-  </div>
-
-  <div class="pdf-meta">
-    <div><strong>S.A. / Ref.:</strong> <span id="pdfSA">Geral</span></div>
-    <div><strong>Separador:</strong> <span id="pdfSeparador">___________________</span></div>
-    <div><strong>Total de Itens:</strong> <span id="pdfTotalItens">0</span></div>
-  </div>
-
-  <table class="pdf-table">
-    <thead>
-      <tr>
-        <th style="width: 14%;">COD.</th>
-        <th class="center" style="width: 9%;">QNT.</th>
-        <th style="width: 47%;">DESC.</th>
-        <th style="width: 22%;">ENDEREÇO</th>
-        <th class="center" style="width: 8%;">OK</th>
-      </tr>
-    </thead>
-    <tbody id="pdfTbody"></tbody>
-  </table>
-
-  <div class="pdf-footer">
-    <div class="sign-line">Separado por (Assinatura / Data)</div>
-    <div class="sign-line">Conferido por (Assinatura / Data)</div>
-  </div>
-</section>
-
 <script>
-let dadosPlanilha = [];
-let itensAtuais = [];
+// Cole aqui a URL do seu Web App do Google Apps Script ou JSON publicado do Google Sheets
+const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbyMans8ygPAHv_ILvfekJdV3NGywgfUfBD6PPKIWxpQOWlbGnPK95N4uXGQ2NR9hXrQKg/exec";
 
-// Inicia com 3 linhas em branco para digitação manual caso não importe Excel
-window.addEventListener('DOMContentLoaded', () => {
-  for (let i = 0; i < 3; i++) adicionarLinha();
-});
+let registros = [{"sa": "325083", "cod": "2413015", "qnt": 3, "descr": "BARRAMENTO 220A L=170MM", "lista": "ele818", "end": "1H2-A03", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325083", "cod": "2413322", "qnt": 5, "descr": "BARRAMENTO 220A 294MM", "lista": "ele818", "end": "1S2-G06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325081", "cod": "1001507", "qnt": 7, "descr": "CONTATO 1NA P/BOTAO COMANDO SIEMENS", "lista": "ele818", "end": "1W1-I06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325081", "cod": "1003167", "qnt": 14, "descr": "CABO PUR MM12R FM12R 5000MM", "lista": "ele818", "end": "1W1-D02", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325086", "cod": "1106310", "qnt": 1, "descr": "ARMARIO 1000X1800X400 - TS8 8084500", "lista": "rit818", "end": "0C1-A04 - 0F1-B04", "status": "RESOLVIDO", "motivo": "EM INVENTARIO", "registro": "04/11/2026"}, {"sa": "325086", "cod": "1106314", "qnt": 1, "descr": "ARM C-RECORTE 1000X1800X400-TS8 8084500", "lista": "rit818", "end": "0D2-C04 - 0D3-A04", "status": "RESOLVIDO", "motivo": "EM INVENTARIO", "registro": "04/11/2026"}, {"sa": "325152", "cod": "2426014", "qnt": 2, "descr": "ARRUELA FIXA M8", "lista": "emp868", "end": "1R2-F09", "status": "PENDENTE", "motivo": "SEPARADO, MAS FALTA SALDO NO SISTEMA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2406230", "qnt": 1, "descr": "ESTRUT FRN 3600X940 C-REG P700", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "1014023", "qnt": 20, "descr": "BARRAMENTO TIPO O(2620MMX12...", "lista": "for868", "end": "0A1-B00", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2405997", "qnt": 3, "descr": "PROT FORNO 2600X940 INF", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2440158", "qnt": 1, "descr": "PROT 2 FORNO 3600X940 FORNO INF", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325181", "cod": "2426014", "qnt": 2, "descr": "ARRUELA FIXA M8", "lista": "emp818", "end": "1R2-F09", "status": "PENDENTE", "motivo": "SEPARADO, MAS FALTA SALDO NO SISTEMA", "registro": "08/12/2026"}, {"sa": "325181", "cod": "2213067", "qnt": 2, "descr": "SUB PL PRS PLAST EMP 830X660 C", "lista": "emp818", "end": "0B3-B00", "status": "RESOLVIDO", "motivo": "VERIFICAR NA MONTAGEM", "registro": ""}, {"sa": "325181", "cod": "2319017", "qnt": 2, "descr": "CM BUCHA MOV ESTEIRA", "lista": "emp818", "end": "", "status": "PENDENTE", "motivo": "FALTA SALDO NO SISTEMA", "registro": "08/12/2026"}, {"sa": "325181", "cod": "2213074", "qnt": 1, "descr": "N BASE CENT 4GUIAS EMP FUND", "lista": "emp818", "end": "MONTAGEM", "status": "RESOLVIDO", "motivo": "VERIFICAR NA MONTAGEM", "registro": ""}, {"sa": "325238", "cod": "1312020", "qnt": 2, "descr": "RODIZIO FIXO 75MM 80KG", "lista": "est898", "end": "0B3-B01", "status": "RESOLVIDO", "motivo": "PEÇA DE FORNECEDOR ERRDO NO ESTOQUE", "registro": "09/12/2026"}, {"sa": "325214", "cod": "2402493", "qnt": 1, "descr": "SUPORTE SENSOR PLASTICO FINAL", "lista": "818mn*", "end": "1J2-I06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "09/12/2026"}, {"sa": "325214", "cod": "1214206", "qnt": 4, "descr": "ARRUELA MB 6", "lista": "818mn*", "end": "1M2-C09", "status": "RESOLVIDO", "motivo": "NAO ENCONTRADO", "registro": "09/12/2026"}];
+let ordemAtual = { coluna: null, asc: true };
 
-function lerPlanilha(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const data = new Uint8Array(e.target.result);
-    const workbook = XLSX.read(data, { type: 'array' });
-
-    // Procura exatamente a aba SEPARAÇÃO (ou variações sem acento)
-    const nomeAba = workbook.SheetNames.find(
-      name => name.trim().toUpperCase() === 'SEPARAÇÃO' || name.trim().toUpperCase() === 'SEPARACAO'
-    ) || workbook.SheetNames[0];
-
-    const worksheet = workbook.Sheets[nomeAba];
-    const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-    // Mapeia as colunas da aba SEPARAÇÃO: SA, COD., QNT, DESCR., END., STATUS
-    dadosPlanilha = json
-      .filter(row => row['COD.'] || row['DESCR.'])
-      .map(row => ({
-        sa: String(row['SA'] || '').trim(),
-        cod: String(row['COD.'] || '').trim(),
-        qnt: String(row['QNT'] ?? row['QNT.'] ?? '').trim(),
-        desc: String(row['DESCR.'] || row['DESC.'] || '').trim(),
-        end: String(row['END.'] || row['ENDEREÇO'] || '').trim(),
-        status: String(row['STATUS'] || '').trim().toUpperCase()
-      }));
-
-    popularFiltros();
-    aplicarFiltros();
-  };
-  reader.readAsArrayBuffer(file);
+function norm(v) {
+  return String(v || "").trim().toUpperCase();
 }
 
-function popularFiltros() {
-  const selectSA = document.getElementById('filtroSA');
-  const selectStatus = document.getElementById('filtroStatus');
+function preencherFiltros() {
+  const selMotivo = document.getElementById("filtroMotivo");
+  const selLista = document.getElementById("filtroLista");
+  const mAtual = selMotivo.value;
+  const lAtual = selLista.value;
 
-  const sasUnicas = [...new Set(dadosPlanilha.map(i => i.sa).filter(Boolean))];
-  const statusUnicos = [...new Set(dadosPlanilha.map(i => i.status).filter(Boolean))];
+  const motivos = [...new Set(registros.map(r => norm(r.motivo)).filter(Boolean))].sort();
+  const listas = [...new Set(registros.map(r => String(r.lista || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
 
-  selectSA.innerHTML = '<option value="TODOS">Todas as S.A.s</option>' +
-    sasUnicas.map(sa => `<option value="${sa}">S.A. ${sa}</option>`).join('');
+  selMotivo.innerHTML = '<option value="">Todos os Motivos</option>' +
+    motivos.map(m => `<option value="${m}">${m}</option>`).join("");
+  selLista.innerHTML = '<option value="">Todas as Listas</option>' +
+    listas.map(l => `<option value="${l}">${l}</option>`).join("");
 
-  selectStatus.innerHTML = '<option value="TODOS">Todos os Status</option>' +
-    statusUnicos.map(st => `<option value="${st}">${st}</option>`).join('');
+  selMotivo.value = mAtual;
+  selLista.value = lAtual;
+}
 
-  // Se existir status PENDENTE na planilha, já pré-seleciona para facilitar
-  if (statusUnicos.includes('PENDENTE')) {
-    selectStatus.value = 'PENDENTE';
+function classeMotivo(motivo) {
+  const m = norm(motivo);
+  if (m.includes("NAO ENCONTRADO") || m.includes("NÃO ENCONTRADO")) return "motivo-pill motivo-nao-encontrado";
+  if (m.includes("FALTA SALDO")) return "motivo-pill motivo-saldo";
+  if (m.includes("INVENTARIO") || m.includes("INVENTÁRIO")) return "motivo-pill motivo-inventario";
+  if (m.includes("VERIFICAR") || m.includes("ERRDO") || m.includes("ERRADO")) return "motivo-pill motivo-verificar";
+  return "motivo-pill";
+}
+
+function obterRegistrosFiltrados() {
+  const termo = norm(document.getElementById("buscaGeral").value);
+  const st = norm(document.getElementById("filtroStatus").value);
+  const mot = norm(document.getElementById("filtroMotivo").value);
+  const lst = document.getElementById("filtroLista").value;
+
+  let filtrados = registros.filter(r => {
+    if (st && norm(r.status) !== st) return false;
+    if (mot && norm(r.motivo) !== mot) return false;
+    if (lst && String(r.lista || "").trim() !== lst) return false;
+    if (termo) {
+      const textoLinha = `${r.sa} ${r.cod} ${r.descr} ${r.lista} ${r.end} ${r.status} ${r.motivo} ${r.registro}`.toUpperCase();
+      if (!textoLinha.includes(termo)) return false;
+    }
+    return true;
+  });
+
+  if (ordemAtual.coluna) {
+    const c = ordemAtual.coluna;
+    filtrados.sort((a, b) => {
+      const va = a[c] ?? "";
+      const vb = b[c] ?? "";
+      if (typeof va === "number" && typeof vb === "number") {
+        return ordemAtual.asc ? va - vb : vb - va;
+      }
+      return ordemAtual.asc
+        ? String(va).localeCompare(String(vb), "pt-BR", { numeric: true })
+        : String(vb).localeCompare(String(va), "pt-BR", { numeric: true });
+    });
   }
+
+  return filtrados;
 }
 
-function aplicarFiltros() {
-  const saSelecionada = document.getElementById('filtroSA').value;
-  const statusSelecionado = document.getElementById('filtroStatus').value;
+function atualizarTabela() {
+  const filtrados = obterRegistrosFiltrados();
 
-  itensAtuais = dadosPlanilha.filter(item => {
-    const matchSA = saSelecionada === 'TODOS' || item.sa === saSelecionada;
-    const matchStatus = statusSelecionado === 'TODOS' || item.status === statusSelecionado;
-    return matchSA && matchStatus;
-  });
+  document.getElementById("kpiTotal").textContent = filtrados.length;
+  document.getElementById("kpiPendentes").textContent = filtrados.filter(r => norm(r.status) === "PENDENTE").length;
+  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => norm(r.status) === "RESOLVIDO").length;
+  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.motivo).includes("NAO ENCONTRADO") || norm(r.motivo).includes("NÃO ENCONTRADO")).length;
+  document.getElementById("kpiFaltaSaldo").textContent = filtrados.filter(r => norm(r.motivo).includes("FALTA SALDO")).length;
 
-  renderizarTabela();
-}
-
-function renderizarTabela() {
-  const tbody = document.getElementById('tbodyItens');
-  tbody.innerHTML = '';
-
-  itensAtuais.forEach((item, index) => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><input type="text" value="${escapeHtml(item.cod)}" onchange="atualizarItem(${index}, 'cod', this.value)" placeholder="Código"></td>
-      <td><input type="text" value="${escapeHtml(item.qnt)}" onchange="atualizarItem(${index}, 'qnt', this.value)" placeholder="0"></td>
-      <td><input type="text" value="${escapeHtml(item.desc)}" onchange="atualizarItem(${index}, 'desc', this.value)" placeholder="Descrição do material"></td>
-      <td><input type="text" value="${escapeHtml(item.end)}" onchange="atualizarItem(${index}, 'end', this.value)" placeholder="Ex: 0A1-B02"></td>
-      <td class="col-act"><button type="button" class="btn-del" title="Remover" onclick="removerLinha(${index})">×</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
-
-  atualizarContador();
-}
-
-function atualizarItem(index, campo, valor) {
-  itensAtuais[index][campo] = valor.trim();
-}
-
-function adicionarLinha() {
-  itensAtuais.push({ sa: '', cod: '', qnt: '', desc: '', end: '', status: '' });
-  renderizarTabela();
-}
-
-function removerLinha(index) {
-  itensAtuais.splice(index, 1);
-  renderizarTabela();
-}
-
-function limparTabela() {
-  itensAtuais = [];
-  renderizarTabela();
-}
-
-function ordenarPorEndereco() {
-  itensAtuais.sort((a, b) => a.end.localeCompare(b.end, 'pt-BR', { numeric: true }));
-  renderizarTabela();
-}
-
-function atualizarContador() {
-  const validos = itensAtuais.filter(i => i.cod || i.desc);
-  document.getElementById('contadorItens').textContent = `${validos.length} ${validos.length === 1 ? 'item' : 'itens'} na lista`;
-}
-
-function gerarPDF() {
-  const validos = itensAtuais.filter(i => i.cod || i.desc || i.qnt || i.end);
-
-  if (validos.length === 0) {
-    alert('Adicione pelo menos um item na lista antes de gerar o PDF.');
+  const tbody = document.getElementById("corpoTabela");
+  if (filtrados.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado para os filtros selecionados.</td></tr>';
     return;
   }
 
+  tbody.innerHTML = filtrados.map(r => {
+    const statusNorm = norm(r.status);
+    const stClass = statusNorm === "RESOLVIDO" ? "st-resolvido" : "st-pendente";
+    return `
+      <tr>
+        <td><strong>${r.sa || "—"}</strong></td>
+        <td><strong>${r.cod || "—"}</strong></td>
+        <td>${r.qnt !== "" ? r.qnt : "—"}</td>
+        <td>${r.descr || "—"}</td>
+        <td>${r.lista || "—"}</td>
+        <td>${r.end ? `<span class="end-code">${r.end}</span>` : "—"}</td>
+        <td><span class="status-pill ${stClass}">${statusNorm || "—"}</span></td>
+        <td>${r.motivo ? `<span class="${classeMotivo(r.motivo)}">${r.motivo}</span>` : "—"}</td>
+        <td style="white-space:nowrap;">${r.registro || "—"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function ordenar(coluna) {
+  if (ordemAtual.coluna === coluna) {
+    ordemAtual.asc = !ordemAtual.asc;
+  } else {
+    ordemAtual.coluna = coluna;
+    ordemAtual.asc = true;
+  }
+  atualizarTabela();
+}
+
+function limparFiltros() {
+  document.getElementById("buscaGeral").value = "";
+  document.getElementById("filtroStatus").value = "";
+  document.getElementById("filtroMotivo").value = "";
+  document.getElementById("filtroLista").value = "";
+  atualizarTabela();
+}
+
+function imprimirListaFiltrada() {
+  const filtrados = obterRegistrosFiltrados();
+  const partesFiltro = [];
+
+  const busca = document.getElementById("buscaGeral").value.trim();
+  const status = document.getElementById("filtroStatus").value;
+  const motivo = document.getElementById("filtroMotivo").value;
+  const lista = document.getElementById("filtroLista").value;
+
+  if (status) partesFiltro.push(`Status: ${status}`);
+  if (motivo) partesFiltro.push(`Motivo: ${motivo}`);
+  if (lista) partesFiltro.push(`Lista: ${lista}`);
+  if (busca) partesFiltro.push(`Busca: "${busca}"`);
+
+  document.getElementById("resumoFiltroImpressao").textContent =
+    partesFiltro.length ? `Filtros aplicados — ${partesFiltro.join(" | ")}` : "Filtros aplicados — Todos os registros";
+
   const agora = new Date();
-  document.getElementById('pdfDataEmissao').textContent =
-    agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-  const filtroSA = document.getElementById('filtroSA').value;
-  document.getElementById('pdfSA').textContent = filtroSA === 'TODOS' ? 'Múltiplas / Geral' : filtroSA;
-
-  const separador = document.getElementById('inputSeparador').value.trim();
-  document.getElementById('pdfSeparador').textContent = separador || '_______________________';
-  document.getElementById('pdfTotalItens').textContent = validos.length;
-
-  const pdfTbody = document.getElementById('pdfTbody');
-  pdfTbody.innerHTML = validos.map(item => `
-    <tr>
-      <td><strong>${escapeHtml(item.cod)}</strong></td>
-      <td class="center"><strong>${escapeHtml(item.qnt)}</strong></td>
-      <td>${escapeHtml(item.desc)}</td>
-      <td><strong>${escapeHtml(item.end)}</strong></td>
-      <td class="center"><span class="check-box"></span></td>
-    </tr>
-  `).join('');
+  document.getElementById("dataImpressao").textContent =
+    `Emitido em: ${agora.toLocaleDateString("pt-BR")} às ${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  document.getElementById("qtdImpressao").textContent = `Total impresso: ${filtrados.length} item(ns)`;
 
   window.print();
 }
 
-function escapeHtml(text) {
-  return String(text || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+async function carregarDoGoogleSheets() {
+  if (!GOOGLE_SHEETS_API_URL) {
+    document.getElementById("fonteInfo").textContent =
+      "Configure a constante GOOGLE_SHEETS_API_URL no código para buscar direto do Google Sheets.";
+    return;
+  }
+  const info = document.getElementById("fonteInfo");
+  info.textContent = "Sincronizando dados com o Google Sheets...";
+  try {
+    const resp = await fetch(GOOGLE_SHEETS_API_URL);
+    const json = await resp.json();
+    const linhas = Array.isArray(json) ? json : (json.linhas || json.data || []);
+
+    registros = linhas.map(row => {
+      let st = norm(row.STATUS || row.status);
+      if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
+      return {
+        sa: String(row.SA ?? row.sa ?? "").trim(),
+        cod: String(row["COD."] ?? row.COD ?? row.cod ?? "").trim(),
+        qnt: row.QNT ?? row.qnt ?? "",
+        descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? "").trim(),
+        lista: String(row.LISTA ?? row.SOLICIT ?? row.lista ?? "").trim(),
+        end: String(row["END."] ?? row.END ?? row.end ?? "").trim(),
+        status: st,
+        motivo: String(row["MOTIVO/OBSERVAÇÃO"] ?? row["OBSERVAÇÃO"] ?? row.motivo ?? "").trim(),
+        registro: String(row.REGISTRO ?? row.DATA ?? row.registro ?? "").trim()
+      };
+    });
+
+    info.textContent = `Atualizado do Google Sheets às ${new Date().toLocaleTimeString("pt-BR")} (somente visualização).`;
+    preencherFiltros();
+    atualizarTabela();
+  } catch (err) {
+    info.textContent = "Não foi possível atualizar do Google Sheets: " + err.message;
+  }
+}
+
+["buscaGeral", "filtroStatus", "filtroMotivo", "filtroLista"].forEach(id => {
+  document.getElementById(id).addEventListener("input", atualizarTabela);
+  document.getElementById(id).addEventListener("change", atualizarTabela);
+});
+
+preencherFiltros();
+atualizarTabela();
+if (GOOGLE_SHEETS_API_URL) {
+  carregarDoGoogleSheets();
 }
 </script>
 

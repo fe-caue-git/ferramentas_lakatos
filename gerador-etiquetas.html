@@ -143,14 +143,46 @@ header {
 }
 
 @media print{
-  body{background:#fff!important;margin:0!important;padding:0!important}
+  html, body{
+    background:#fff!important;
+    margin:0!important;
+    padding:0!important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
   header,.labels-grid{display:none!important}
-  #printArea{display:block!important;width:100%}
-  .label-box{box-shadow:none!important;border:0!important;page-break-inside:avoid;break-inside:avoid}
-  #printArea.mode-roll .label-box{page-break-after:always;break-after:page;margin:0!important}
-  #printArea.mode-roll .label-box:last-child{page-break-after:auto;break-after:auto}
-  #printArea.mode-a4{display:flex!important;flex-wrap:wrap;align-content:flex-start;gap:3mm;padding:8mm}
-  #printArea.mode-a4 .label-box{border:0.2mm dashed #bbb!important}
+  #printArea{display:block!important;margin:0!important;padding:0!important}
+  .label-box{
+    box-shadow:none!important;
+    border:0!important;
+    page-break-inside:avoid;
+    break-inside:avoid;
+  }
+  #printArea.mode-roll{
+    width:var(--lbl-w, 75mm)!important;
+  }
+  #printArea.mode-roll .label-box{
+    width:var(--lbl-w, 75mm)!important;
+    height:var(--lbl-h, 20mm)!important;
+    page-break-after:always;
+    break-after:page;
+    margin:0!important;
+  }
+  #printArea.mode-roll .label-box:last-child{
+    page-break-after:auto;
+    break-after:auto;
+  }
+  #printArea.mode-a4{
+    display:flex!important;
+    flex-wrap:wrap;
+    align-content:flex-start;
+    gap:3mm;
+    padding:8mm;
+    width:100%!important;
+  }
+  #printArea.mode-a4 .label-box{
+    border:0.2mm dashed #bbb!important;
+  }
 }
 </style>
 <style id="dynamicPageStyle">
@@ -346,6 +378,8 @@ function atualizar(){
 
   const prev=$('previewLabel');
   aplicarEstiloEtiqueta(prev, cfg);
+  document.documentElement.style.setProperty('--lbl-w', cfg.w);
+  document.documentElement.style.setProperty('--lbl-h', cfg.h);
 
   $('prevOp').textContent=op||'—';
   $('prevCodigo').textContent=codigo||'—';
@@ -359,7 +393,7 @@ function atualizar(){
     $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. As etiquetas serão organizadas em grade na folha A4 (escala 100%, sem margens).`;
   }else{
     $('dynamicPageStyle').textContent=`@page{size:${cfg.w} ${cfg.h};margin:0}`;
-    $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. Na janela de impressão, selecione a impressora Zebra, escala 100% e desative cabeçalhos/rodapés.`;
+    $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. Na janela de impressão, selecione a impressora <b>Zebra</b>, papel do tamanho da etiqueta, escala <b>100%</b> e desative cabeçalhos/rodapés.`;
   }
 
   if(codigo && window.JsBarcode){
@@ -382,6 +416,7 @@ function prepararImpressao(){
   for(let i=0;i<qtd;i++){
     const clone=original.cloneNode(true);
     clone.removeAttribute('id');
+    aplicarEstiloEtiqueta(clone, cfg);
     const svg=clone.querySelector('svg');
     if(svg) svg.removeAttribute('id');
     printArea.appendChild(clone);
