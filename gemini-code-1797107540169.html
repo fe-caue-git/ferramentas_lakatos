@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central do Aluno - Portal Acadêmico (Responsivo)</title>
+  <style>
+    :root {
+      --sidebar-bg: #031552;
+      --sidebar-hover: #0a2472;
+      --sidebar-width: 245px;
+      --sidebar-collapsed-width: 72px;
+      --topbar-bg: #ffffff;
+      --main-bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --primary-blue: #071d6b;
+      --accent-red: #d94343;
+      --accent-red-hover: #b83232;
+      --floating-blue: #1e88e5;
+      --text-dark: #2c3e50;
+      --text-muted: #6c757d;
+      --border-light: #e5e7eb;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--main-bg);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================= OVERLAY MOBILE ================= */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 95;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.3s ease, transform 0.3s ease;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-collapsed-width);
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      min-height: 85px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 1px;
+    }
+
+    .brand-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .brand-dots span {
+      width: 11px;
+      height: 11px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sidebar.collapsed .brand {
+      display: none;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      font-size: 1.3rem;
+      padding: 4px 8px;
+      transition: transform 0.3s ease, color 0.2s;
+    }
+
+    .toggle-btn:hover {
+      color: #ffffff;
+    }
+
+    .sidebar.collapsed .toggle-btn {
+      transform: rotate(180deg);
+      margin: 0 auto;
+    }
+
+    .close-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 16px 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background-color: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    .sidebar.collapsed .nav-text,
+    .sidebar.collapsed .nav-arrow {
+      display: none;
+    }
+
+    .nav-arrow {
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+
+    /* ================= WRAPPER & TOPBAR ================= */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.3s ease, width 0.3s ease;
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    .sidebar.collapsed ~ .main-wrapper {
+      margin-left: var(--sidebar-collapsed-width);
+      width: calc(100% - var(--sidebar-collapsed-width));
+    }
+
+    .topbar {
+      height: 68px;
+      background-color: var(--topbar-bg);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 1.2rem;
+      color: var(--primary-blue);
+      cursor: pointer;
+    }
+
+    /* Acesso Rápido Dropdown */
+    .quick-access {
+      position: relative;
+    }
+
+    .quick-btn {
+      background-color: #f1f3f5;
+      border: none;
+      border-radius: 20px;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+      color: #555;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .quick-btn:hover {
+      background-color: #e9ecef;
+    }
+
+    .quick-menu {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      width: 220px;
+      display: none;
+      flex-direction: column;
+      padding: 6px 0;
+      z-index: 120;
+    }
+
+    .quick-menu.show {
+      display: flex;
+    }
+
+    .quick-menu button {
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 0.85rem;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .quick-menu button:hover {
+      background-color: #f4f5f7;
+      color: var(--primary-blue);
+    }
+
+    /* User Profile & Notifications */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #555;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -5px;
+      background-color: #e53935;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= USER PROFILE DROPDOWN (NOVA FUNÇÃO) ================= */
+    .user-dropdown-wrapper {
+      position: relative;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #666;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 24px;
+      transition: background-color 0.2s;
+      user-select: none;
+    }
+
+    .user-info:hover {
+      background-color: #f1f3f5;
+    }
+
+    .user-info strong {
+      color: var(--primary-blue);
+      font-weight: 600;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #e0e0e0;
+      flex-shrink: 0;
+    }
+
+    .profile-popover {
+      position: absolute;
+      top: 54px;
+      right: 0;
+      width: 310px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      z-index: 150;
+      animation: fadeDown 0.18s ease-out;
+    }
+
+    .profile-popover.show {
+      display: flex;
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .profile-header {
+      background: linear-gradient(135deg, #623aa2 0%, #4b2a85 100%);
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Marca d'água estilizada de fundo igual ao portal */
+    .profile-header::after {
+      content: "UNINOVE";
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      font-size: 2.1rem;
+      font-weight: 900;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      letter-spacing: 1px;
+    }
+
+    .profile-header img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .profile-header-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 1;
+    }
+
+    .profile-full-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .profile-ra {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+    }
+
+    .profile-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #4a5568;
+      background-color: #ffffff;
+    }
+
+    .profile-body p {
+      line-height: 1.4;
+    }
+
+    .profile-body strong {
+      color: #2d3748;
+      font-weight: 600;
+    }
+
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn-profile-sair {
+      flex: 1;
+      background-color: #d94343;
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-profile-sair:hover {
+      background-color: #b83232;
+    }
+
+    .btn-profile-editar {
+      flex: 1;
+      background-color: #3b99fc;
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-profile-editar:hover {
+      background-color: #2583e8;
+    }
+
+    /* ================= CONTENT & CARDS ================= */
+    .content {
+      padding: 28px;
+      max-width: 1380px;
+      width: 100%;
+      padding-bottom: 95px;
+    }
+
+    .page-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #3b4252;
+      margin-bottom: 22px;
+      letter-spacing: 0.3px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.09);
+    }
+
+    .card-header-img {
+      position: relative;
+      height: 130px;
+      background-color: #dce3ec;
+    }
+
+    .card-header-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      background-color: var(--primary-blue);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 22px;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-acessar {
+      background-color: var(--accent-red);
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 9px 28px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-acessar:hover {
+      background-color: var(--accent-red-hover);
+    }
+
+    /* ================= FLOATING BUTTONS ================= */
+    .fab-left {
+      position: fixed;
+      bottom: 20px;
+      left: 18px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background-color: var(--floating-blue);
+      color: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      font-size: 0.63rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      cursor: pointer;
+      z-index: 92;
+    }
+
+    .fab-right {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background-color: var(--floating-blue);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 92;
+    }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-box h3 {
+      color: var(--primary-blue);
+      margin-bottom: 10px;
+    }
+
+    .modal-box p {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .modal-close {
+      background-color: var(--primary-blue);
+      color: #fff;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 18px;
+      cursor: pointer;
+      float: right;
+    }
+
+    /* ================= MEDIA QUERIES (TABLET & MOBILE) ================= */
+    @media (max-width: 992px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 260px;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      .sidebar.collapsed {
+        width: 260px;
+      }
+      .sidebar.collapsed .brand {
+        display: flex;
+      }
+      .sidebar.collapsed .nav-text,
+      .sidebar.collapsed .nav-arrow {
+        display: inline;
+      }
+
+      .toggle-btn {
+        display: none;
+      }
+
+      .close-mobile-btn {
+        display: block;
+      }
+
+      .mobile-menu-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .main-wrapper,
+      .sidebar.collapsed ~ .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .topbar {
+        padding: 0 14px;
+        height: 62px;
+      }
+
+      .quick-btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        gap: 6px;
+      }
+
+      .user-greeting {
+        display: none;
+      }
+
+      .topbar-right {
+        gap: 12px;
+      }
+
+      .profile-popover {
+        width: 290px;
+        right: -6px;
+      }
+
+      .content {
+        padding: 18px 14px 90px;
+      }
+
+      .page-title {
+        font-size: 1.05rem;
+        margin-bottom: 16px;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .card-header-img {
+        height: 140px;
+      }
+
+      .btn-acessar {
+        width: 100%;
+        text-align: center;
+        padding: 11px;
+      }
+
+      .fab-left {
+        width: 54px;
+        height: 54px;
+        font-size: 0.56rem;
+        bottom: 14px;
+        left: 14px;
+      }
+
+      .fab-right {
+        width: 48px;
+        height: 48px;
+        bottom: 14px;
+        right: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FUNDO ESCURECIDO PARA MENU MOBILE -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="fecharMenuMobile()"></div>
+
+  <!-- BARRA LATERAL -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <span class="brand-title">UNINOVE</span>
+        <div class="brand-dots">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <button class="toggle-btn" id="toggleSidebar" title="Recolher menu">&#10094;</button>
+      <button class="close-mobile-btn" onclick="fecharMenuMobile()" title="Fechar menu">&times;</button>
+    </div>
+
+    <ul class="nav-list">
+      <li>
+        <a class="nav-item active" onclick="selecionarMenu('Rematrícula', 'Área de renovação de matrícula e escolha de disciplinas.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="nav-text">REMATRÍCULA</span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" onclick="selecionarMenu('Meus Cursos', 'Lista de cursos ativos, grades curriculares e planos de ensino.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg>
+            <span class="nav-text">MEUS CURSOS</span>
+          </div>
+          <span class="nav-arrow">&#10095;</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" onclick="selecionarMenu('Minha Secretaria', 'Solicitação de documentos, declarações, histórico e protocolos.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="nav-text">MINHA SECRETARIA</span>
+          </div>
+          <span class="nav-arrow">&#10095;</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" onclick="selecionarMenu('Biblioteca', 'Acesso ao acervo digital, periódicos e reservas de livros.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="nav-text">BIBLIOTECA</span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" onclick="selecionarMenu('Avaliação Institucional', 'Questionários de avaliação das disciplinas e infraestrutura.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-text">AVALIAÇÃO INSTITUCIONAL</span>
+          </div>
+          <span class="nav-arrow">&#10095;</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" onclick="selecionarMenu('Meus Links', 'Atalhos externos, convênios e plataformas parceiras.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="nav-text">MEUS LINKS</span>
+          </div>
+          <span class="nav-arrow">&#10095;</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" onclick="selecionarMenu('Minha Qualidade', 'Indicadores de desempenho e acompanhamento pedagógico.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+            <span class="nav-text">MINHA QUALIDADE</span>
+          </div>
+          <span class="nav-arrow">&#10095;</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" onclick="selecionarMenu('Cartão RA', 'Identificação digital do estudante com QR Code.')">
+          <div class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><line x1="15" y1="8" x2="18" y2="8"/><line x1="15" y1="12" x2="18" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
+            <span class="nav-text">CARTÃO RA</span>
+          </div>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="main-wrapper">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="abrirMenuMobile()" aria-label="Abrir menu">
+          &#9776;
+        </button>
+
+        <div class="quick-access">
+          <button class="quick-btn" id="quickBtn">
+            <span id="quickLabel">Acesso rápido</span>
+            <span>&#9662;</span>
+          </button>
+          <div class="quick-menu" id="quickMenu">
+            <button onclick="filtrarCards('todos', 'Acesso rápido')">Mostrar todos</button>
+            <button onclick="filtrarCards('avaliacoes', 'Gestão de Avaliações')">Gestão de Avaliações</button>
+            <button onclick="filtrarCards('boletim', 'Boletim')">Boletim</button>
+            <button onclick="filtrarCards('boleto', 'Boleto')">Boleto</button>
+            <button onclick="filtrarCards('estagio', 'Alocação de Estágio')">Alocação de Estágio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="notif-btn" onclick="abrirModal('Notificações (6)', 'Você possui 6 avisos pendentes da secretaria e coordenação de curso.')" title="Notificações">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-badge">6</span>
+        </button>
+
+        <!-- PERFIL DO ALUNO COM POPOVER -->
+        <div class="user-dropdown-wrapper">
+          <div class="user-info" id="userProfileBtn" title="Clique para ver dados do aluno">
+            <span class="user-greeting">Olá, <strong>Fernando</strong></span>
+            <img class="avatar" src="./IMG-20250921-WA0361~2.jpg" />
+          </div>
+
+          <!-- JANELA FLUTUANTE DO PERFIL -->
+          <div class="profile-popover" id="profilePopover">
+            <div class="profile-header">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Foto do aluno" />
+              <div class="profile-header-info">
+                <span class="profile-full-name">FERNANDO CAUE GENTIL SILVA</span>
+                <span class="profile-ra">RA: 2225100359</span>
+              </div>
+            </div>
+
+            <div class="profile-body">
+              <p>Curso: <strong>ANÁLISE E DESENV. DE SISTEMAS</strong></p>
+              <p>Unidade: <strong>CAMPUS SANTO AMARO</strong></p>
+              <p>Série: <strong>04</strong> &nbsp;Turma: <strong>A</strong> &nbsp;Turno: <strong>NOTURNO</strong></p>
+
+              <div class="profile-actions">
+                <button class="btn-profile-sair" onclick="acaoPerfil('Sair', 'Você encerrou sua sessão na Central do Aluno.')">Sair</button>
+                <button class="btn-profile-editar" onclick="acaoPerfil('Meu Perfil', 'Aqui você pode atualizar seu e-mail, telefone, senha e foto de perfil.')">Perfil</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO CENTRAL -->
+    <main class="content">
+      <h1 class="page-title">CENTRAL DO ALUNO</h1>
+
+      <section class="cards-grid" id="cardsGrid">
+        <!-- Card 1 -->
+        <article class="card" data-category="avaliacoes">
+          <div class="card-header-img">
+            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=600&q=80" alt="Gestão de Avaliações" />
+            <span class="card-badge">Gestão de Avaliações</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Minhas Avaliações</h2>
+            <p class="card-desc">Acesse suas avaliações e acompanhe seu desempenho acadêmico.</p>
+            <div class="card-footer">
+              <button class="btn-acessar" onclick="abrirModal('Minhas Avaliações', 'Aqui você visualiza datas de provas, gabaritos e revisões.')">Acessar</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="card" data-category="boletim">
+          <div class="card-header-img">
+            <img src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?auto=format&fit=crop&w=600&q=80" alt="Boletim" />
+            <span class="card-badge">Boletim</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Boletim de notas e faltas</h2>
+            <p class="card-desc">Acesse seu boletim de notas e faltas.</p>
+            <div class="card-footer">
+              <button class="btn-acessar" onclick="abrirModal('Boletim de Notas e Faltas', 'Consulta detalhada de médias semestrais e frequência por disciplina.')">Acessar</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="card" data-category="boleto">
+          <div class="card-header-img">
+            <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80" alt="Boleto" />
+            <span class="card-badge">Boleto</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Boleto</h2>
+            <p class="card-desc">Acesse o boleto.</p>
+            <div class="card-footer">
+              <button class="btn-acessar" onclick="abrirModal('Financeiro / Boleto', 'Emissão de segunda via de mensalidades, linha digitável e pagamento via Pix.')">Acessar</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="card" data-category="estagio">
+          <div class="card-header-img">
+            <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=600&q=80" alt="Alocação de Estágio" />
+            <span class="card-badge">Alocação de Estágio</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Alocação de Estágio</h2>
+            <p class="card-desc">Gerencie termos de compromisso, relatórios e vagas de estágio.</p>
+            <div class="card-footer">
+              <button class="btn-acessar" onclick="abrirModal('Alocação de Estágio', 'Envio de documentação de estágio obrigatório e não obrigatório.')">Acessar</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="card" data-category="conta">
+          <div class="card-header-img">
+            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80" alt="Conta Institucional" />
+            <span class="card-badge">Conta Institucional</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">E-mail e Serviços em Nuvem</h2>
+            <p class="card-desc">Acesse sua conta acadêmica para e-mail e ferramentas colaborativas.</p>
+            <div class="card-footer">
+              <button class="btn-acessar" onclick="abrirModal('Conta Institucional', 'Credenciais de acesso ao e-mail académico e armazenamento em nuvem.')">Acessar</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 6 -->
+        <article class="card" data-category="agendar">
+          <div class="card-header-img">
+            <img src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=600&q=80" alt="Agendar" />
+            <span class="card-badge">Agendar</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Agendamento de Atendimento</h2>
+            <p class="card-desc">Marque horários para atendimento presencial ou online na secretaria.</p>
+            <div class="card-footer">
+              <button class="btn-acessar" onclick="abrirModal('Agendamento', 'Escolha a unidade, data e horário para atendimento.')">Acessar</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- BOTÕES FLUTUANTES -->
+  <button class="fab-left" onclick="abrirModal('Central em um clique', 'Atalho rápido de acessibilidade e suporte imediato ao aluno.')">
+    Central em um clique
+  </button>
+
+  <button class="fab-right" onclick="abrirModal('Assistente Virtual', 'Olá! Como posso ajudar com a sua vida acadêmica hoje?')" title="Abrir chat">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+    </svg>
+  </button>
+
+  <!-- MODAL DE DEMONSTRAÇÃO -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="fecharModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="modalTitle">Título</h3>
+      <p id="modalText">Descrição</p>
+      <button class="modal-close" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const toggleBtn = document.getElementById('toggleSidebar');
+
+    // Recolher/Expandir Sidebar no Desktop
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+
+    // Abrir/Fechar Menu Gaveta no Mobile
+    function abrirMenuMobile() {
+      sidebar.classList.add('mobile-open');
+      sidebarOverlay.classList.add('active');
+    }
+
+    function fecharMenuMobile() {
+      sidebar.classList.remove('mobile-open');
+      sidebarOverlay.classList.remove('active');
+    }
+
+    function selecionarMenu(titulo, texto) {
+      fecharMenuMobile();
+      abrirModal(titulo, texto);
+    }
+
+    // Menu Dropdown "Acesso rápido"
+    const quickBtn = document.getElementById('quickBtn');
+    const quickMenu = document.getElementById('quickMenu');
+    const quickLabel = document.getElementById('quickLabel');
+
+    quickBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profilePopover.classList.remove('show'); // Fecha o perfil se estiver aberto
+      quickMenu.classList.toggle('show');
+    });
+
+    // Menu Popover "Perfil do Aluno"
+    const userProfileBtn = document.getElementById('userProfileBtn');
+    const profilePopover = document.getElementById('profilePopover');
+
+    userProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      quickMenu.classList.remove('show'); // Fecha o acesso rápido se estiver aberto
+      profilePopover.classList.toggle('show');
+    });
+
+    // Evita fechar o popover ao clicar dentro dele
+    profilePopover.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    // Fecha os menus ao clicar fora
+    document.addEventListener('click', () => {
+      quickMenu.classList.remove('show');
+      profilePopover.classList.remove('show');
+    });
+
+    function acaoPerfil(titulo, texto) {
+      profilePopover.classList.remove('show');
+      abrirModal(titulo, texto);
+    }
+
+    // Filtro de cartões pelo Acesso Rápido
+    function filtrarCards(categoria, texto) {
+      quickLabel.textContent = texto;
+      const cards = document.querySelectorAll('.card');
+      cards.forEach(card => {
+        if (categoria === 'todos' || card.dataset.category === categoria) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Modal
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+
+    function abrirModal(titulo, texto) {
+      modalTitle.textContent = titulo;
+      modalText.textContent = texto;
+      modalBackdrop.classList.add('open');
+    }
+
+    function fecharModal() {
+      modalBackdrop.classList.remove('open');
+    }
+  </script>
+</body>
+</html>
