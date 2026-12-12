@@ -609,7 +609,7 @@ tbody tr.linha-divergente:hover {
     <img src="./logo.jpeg" alt="Logo" class="header-logo">
   </a>
   <div class="header-actions">
-    <!--<a href="./index.html" class="back-btn">← Portal</a>-->
+    <a href="./index.html" class="back-btn">← Portal</a>
     <img src="./k.jpeg" alt="k" class="header-k">
   </div>
 </header>
@@ -700,7 +700,7 @@ tbody tr.linha-divergente:hover {
         <strong id="kpiZerados">0</strong>
       </div>
       <div class="kpi-card zero">
-        <span>Divergentes (Col. H)</span>
+        <span>Divergentes (TOTVS / H)</span>
         <strong id="kpiDivergentes">0</strong>
       </div>
       <div class="kpi-card">
@@ -722,7 +722,7 @@ tbody tr.linha-divergente:hover {
         <option value="">Todas as Quantidades</option>
         <option value="COM_SALDO">Somente Qnt &gt; 0</option>
         <option value="ZERADOS">Somente Zerados (= 0)</option>
-        <option value="DIVERGENTES">Somente Divergentes (Qnt ≠ Col. H)</option>
+        <option value="DIVERGENTES">Somente Divergentes (Qnt ≠ TOTVS)</option>
       </select>
       <button type="button" class="action-btn" onclick="limparFiltros()">Limpar</button>
     </div>
@@ -735,11 +735,11 @@ tbody tr.linha-divergente:hover {
             <th onclick="ordenar('codigo')">CODIGO <span class="no-print">↕</span></th>
             <th class="col-descr" onclick="ordenar('descr')">DESCR. <span class="no-print">↕</span></th>
             <th onclick="ordenar('qnt')">QNT. <span class="no-print">↕</span></th>
-            <th onclick="ordenar('qtdSistema')">SISTEMA (H) <span class="no-print">↕</span></th>
-            <th onclick="ordenar('diferenca')">DIVERGÊNCIA <span class="no-print">↕</span></th>
             <th onclick="ordenar('status')">STATUS <span class="no-print">↕</span></th>
             <th onclick="ordenar('obs')">OBS <span class="no-print">↕</span></th>
             <th onclick="ordenar('data')">DATA <span class="no-print">↕</span></th>
+            <th onclick="ordenar('qtdSistema')">TOTVS <span class="no-print">↕</span></th>
+            <th onclick="ordenar('diferenca')">DIVERGÊNCIA <span class="no-print">↕</span></th>
             <th class="col-acoes no-print">AÇÕES</th>
           </tr>
         </thead>
@@ -907,6 +907,24 @@ function formatarDataValor(valor) {
       return `${parsed.y}-${mm}-${dd}`;
     }
   }
+  const s = String(valor ?? "").trim();
+  const brMatch = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (brMatch) {
+    return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+  }
+  return s;
+}
+
+function formatarDataBR(valor) {
+  const iso = formatarDataValor(valor);
+  const isoMatch = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+  }
+  const brMatch = String(valor ?? "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (brMatch) {
+    return `${brMatch[1]}/${brMatch[2]}/${brMatch[3]}`;
+  }
   return String(valor ?? "").trim();
 }
 
@@ -916,6 +934,8 @@ function normalizarLinha(row, idx = 0) {
   const qtdSistema = row.qtdSistema !== undefined && row.qtdSistema !== null
     ? parseNumero(row.qtdSistema)
     : parseNumero(
+        row["TOTVS"] ??
+        row["totvs"] ??
         row["SISTEMA (H)"] ??
         row["SISTEMA"] ??
         row["QTD SISTEMA"] ??
@@ -1065,7 +1085,7 @@ function exportarFiltradosExcel() {
     const st = formatarStatusPadrao(r.status) || "Contado";
     const temSistema = r.qtdSistema !== null && r.qtdSistema !== undefined;
     const divTexto = !temSistema
-      ? "Sem Col. H"
+      ? "Sem TOTVS"
       : (r.divergente ? `Divergente (${r.diferenca > 0 ? "+" : ""}${r.diferenca})` : "OK");
 
     return {
@@ -1073,10 +1093,11 @@ function exportarFiltradosExcel() {
       "CODIGO": r.codigo || "",
       "DESCR.": r.descr || "",
       "QNT.": Number(r.qnt) || 0,
-      "DIVERGÊNCIA": divTexto,
       "STATUS": st,
       "OBS": r.obs || "",
-      "SISTEMA (H)": temSistema ? Number(r.qtdSistema) : ""
+      "DATA": formatarDataBR(r.data),
+      "TOTVS": temSistema ? Number(r.qtdSistema) : "",
+      "DIVERGÊNCIA": divTexto
     };
   });
 
@@ -1130,7 +1151,8 @@ function obterRegistrosFiltrados() {
     if (saldo === "ZERADOS" && Number(r.qnt) !== 0) return false;
     if (saldo === "DIVERGENTES" && !r.divergente) return false;
     if (termo) {
-      const texto = `${r.end} ${r.codigo} ${r.descr} ${r.qtdSistema ?? ""} ${r.diferenca ?? ""} ${statusItem} ${r.obs} ${r.data}`.toUpperCase();
+      const dataBr = formatarDataBR(r.data);
+      const texto = `${r.end} ${r.codigo} ${r.descr} ${r.qtdSistema ?? ""} ${r.diferenca ?? ""} ${statusItem} ${r.obs} ${r.data} ${dataBr}`.toUpperCase();
       if (!texto.includes(termo)) return false;
     }
     return true;
@@ -1188,7 +1210,7 @@ function atualizarTabela() {
       ? Number(r.qtdSistema).toLocaleString("pt-BR")
       : "—";
 
-    let divHtml = '<span class="div-badge div-nao">Sem Col. H</span>';
+    let divHtml = '<span class="div-badge div-nao">Sem TOTVS</span>';
     if (r.qtdSistema !== null && r.qtdSistema !== undefined) {
       if (r.divergente) {
         const sinal = r.diferenca > 0 ? "+" : "";
@@ -1204,11 +1226,11 @@ function atualizarTabela() {
         <td><strong>${escapeHtml(r.codigo || "—")}</strong></td>
         <td class="col-descr">${escapeHtml(r.descr || "—")}</td>
         <td><strong>${Number(r.qnt).toLocaleString("pt-BR")}</strong></td>
-        <td>${escapeHtml(sisTexto)}</td>
-        <td>${divHtml}</td>
         <td><span class="st-pill ${classeStatus(st)}">${escapeHtml(st)}</span></td>
         <td>${escapeHtml(r.obs || "—")}</td>
-        <td style="white-space:nowrap;">${escapeHtml(r.data || "—")}</td>
+        <td style="white-space:nowrap;">${escapeHtml(formatarDataBR(r.data) || "—")}</td>
+        <td>${escapeHtml(sisTexto)}</td>
+        <td>${divHtml}</td>
         <td class="col-acoes no-print">
           <button type="button" class="mini-btn" onclick="editarItem('${escapeHtml(r.id)}')">Editar</button>
         </td>
@@ -1244,7 +1266,7 @@ function imprimirRelatorio() {
   if (st) partes.push(`Status: ${st}`);
   if (saldo === "COM_SALDO") partes.push("Qnt > 0");
   if (saldo === "ZERADOS") partes.push("Qnt = 0");
-  if (saldo === "DIVERGENTES") partes.push("Somente Divergentes (Qnt ≠ Col. H)");
+  if (saldo === "DIVERGENTES") partes.push("Somente Divergentes (Qnt ≠ TOTVS)");
   if (busca) partes.push(`Busca: "${busca}"`);
 
   document.getElementById("resumoFiltroImpressao").textContent =
