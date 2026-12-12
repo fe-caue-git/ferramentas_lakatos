@@ -539,6 +539,7 @@ tbody tr:hover {
     <img src="./logo.jpeg" alt="Logo" class="header-logo">
   </a>
   <div class="header-actions">
+    <a href="./index.html" class="back-btn">← Portal</a>
     <img src="./k.jpeg" alt="k" class="header-k">
   </div>
 </header>
@@ -579,10 +580,10 @@ tbody tr:hover {
         <div class="field">
           <label for="campoStatus">STATUS</label>
           <select id="campoStatus">
-            <option value="Contado">Contado</option>
-            <option value="Finalizado">Finalizado</option>
-            <option value="Pendente">Pendente</option>
-            <option value="Divergente">Divergente</option>
+            <option value="C">Contado</option>
+            <option value="F">Finalizado</option>
+            <option value="P">Pendente</option>
+            <option value="D">Divergente</option>
           </select>
         </div>
         <div class="field col-full-mobile">
@@ -771,25 +772,35 @@ function autoPreencherCodigo() {
 }
 
 function extrairStatus(row) {
-  const raw = row.STATUS ?? row.status ?? row.Status ?? row.SIT ?? row.sit ?? "";
+  const raw =
+    row["STATUS"] ??
+    row.STATUS ??
+    row.status ??
+    row.Status ??
+    row["SIT."] ??
+    row.SIT ??
+    row.sit ??
+    "";
   const cleaned = norm(raw);
   if (["C", "F", "P", "D"].includes(cleaned)) return cleaned;
   if (cleaned.startsWith("CONT")) return "C";
   if (cleaned.startsWith("FIN")) return "F";
   if (cleaned.startsWith("PEND")) return "P";
   if (cleaned.startsWith("DIV")) return "D";
-  return cleaned || "C";
+  return "";
 }
 
 function normalizarLinha(row, idx = 0) {
   const qntNum = Number(row["QNT."] ?? row.QNT ?? row.qnt ?? row.quantidade ?? 0);
+  const stExtraido = extrairStatus(row);
+
   return {
     id: row.id ?? row.linha ?? (idx + 2),
     end: String(row["END."] ?? row.END ?? row.end ?? "").trim().toUpperCase(),
     codigo: String(row.CODIGO ?? row.codigo ?? row["COD."] ?? "").trim(),
     descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? row.descricao ?? "").trim(),
     qnt: Number.isNaN(qntNum) ? 0 : qntNum,
-    status: extrairStatus(row),
+    status: stExtraido || "C",
     obs: String(row.OBS ?? row.obs ?? row.observacoes ?? "").trim(),
     data: String(row.DATA ?? row.data ?? "").trim()
   };
@@ -932,11 +943,12 @@ function obterRegistrosFiltrados() {
   const saldo = document.getElementById("filtroSaldo").value;
 
   const filtrados = registros.filter(r => {
-    if (st && norm(r.status) !== st) return false;
+    const statusItem = extrairStatus(r);
+    if (st && statusItem !== st) return false;
     if (saldo === "COM_SALDO" && !(Number(r.qnt) > 0)) return false;
     if (saldo === "ZERADOS" && Number(r.qnt) !== 0) return false;
     if (termo) {
-      const texto = `${r.end} ${r.codigo} ${r.descr} ${r.status} ${r.obs} ${r.data}`.toUpperCase();
+      const texto = `${r.end} ${r.codigo} ${r.descr} ${statusItem} ${r.obs} ${r.data}`.toUpperCase();
       if (!texto.includes(termo)) return false;
     }
     return true;
@@ -979,7 +991,7 @@ function atualizarTabela() {
   }
 
   tbody.innerHTML = filtrados.map(r => {
-    const st = norm(r.status) || "C";
+    const st = extrairStatus(r) || "C";
     const classeSt = st === "F" ? "st-f" : st === "P" ? "st-p" : st === "D" ? "st-d" : "st-c";
     return `
       <tr>
