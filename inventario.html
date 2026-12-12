@@ -2,12 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Inventário — Ferramentas Lakatos</title>
 <style>
 :root{--blue:#201c1c;--navy:#000000;--accent:#dc2626;--bg:#f3f6fa;--line:#dce4ed;--muted:#65758b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1d2938}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1d2938;-webkit-text-size-adjust:100%}
 
 header {
   background: var(--navy);
@@ -59,6 +59,7 @@ header {
   font-size: 13px;
   font-weight: 700;
   transition: .2s;
+  white-space: nowrap;
 }
 
 .back-btn:hover {
@@ -102,6 +103,12 @@ header {
   margin-bottom: 18px;
 }
 
+.top-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .portal-card h1 {
   margin: 0 0 6px;
   font-size: 20px;
@@ -112,27 +119,36 @@ header {
   margin: 0;
   font-size: 14px;
   color: var(--muted);
+  line-height: 1.4;
 }
 
 .action-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   background: #fff;
   color: var(--navy);
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 10px 16px;
+  min-height: 42px;
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
   transition: .2s;
+  touch-action: manipulation;
 }
 
 .action-btn:hover {
   background: var(--accent);
   color: #fff;
   border-color: var(--accent);
+}
+
+.action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .btn-dark {
@@ -168,9 +184,10 @@ header {
 .field input, .field select {
   width: 100%;
   padding: 10px 12px;
+  min-height: 42px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 14px;
   color: #1d2938;
   background: #fff;
 }
@@ -178,6 +195,11 @@ header {
 .field input:focus, .field select:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.submit-group {
+  display: flex;
+  gap: 8px;
 }
 
 .status-msg {
@@ -234,15 +256,17 @@ header {
 .filter-bar input, .filter-bar select {
   width: 100%;
   padding: 10px 12px;
+  min-height: 42px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 14px;
   background: #fff;
   color: #1d2938;
 }
 
 .table-container {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--line);
   border-radius: 10px;
   max-height: 540px;
@@ -317,10 +341,12 @@ tbody tr:hover {
   background: #fff;
   color: var(--navy);
   border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 11px;
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .mini-btn:hover {
@@ -334,13 +360,105 @@ tbody tr:hover {
 
 @media(max-width:900px) {
   .filter-bar { grid-template-columns: 1fr 1fr; }
+  .filter-bar #buscaGeral { grid-column: 1 / -1; }
   .form-grid .col-wide { grid-column: span 1; }
 }
 
-@media(max-width:760px) {
-  header { padding: 0 15px; }
-  .header-k { margin-right: 0; }
-  .filter-bar { grid-template-columns: 1fr; }
+/* Mobile: header reduzido + apenas Lançamento de Inventário */
+@media(max-width:640px) {
+  header {
+    height: 48px;
+    padding: 0 12px;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .header-logo {
+    height: 36px;
+    top: 0;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .back-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+  .header-k {
+    height: 48px;
+    margin-right: 0;
+  }
+
+  .relatorio-card,
+  .btn-imprimir-mobile {
+    display: none !important;
+  }
+
+  .portal-wrap {
+    max-width: 100%;
+    margin: 0;
+    padding: 10px;
+    gap: 0;
+    display: block;
+  }
+
+  .form-card {
+    padding: 14px 12px;
+    border-radius: 12px;
+  }
+
+  .portal-card h1 {
+    font-size: 18px;
+  }
+
+  .portal-card p {
+    font-size: 12px;
+  }
+
+  .top-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .top-actions {
+    width: 100%;
+  }
+
+  .top-actions .action-btn {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .field input,
+  .field select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .form-grid .col-wide,
+  .form-grid .col-full-mobile,
+  .submit-group {
+    grid-column: 1 / -1;
+  }
+
+  .submit-group {
+    flex-direction: column;
+    margin-top: 4px;
+  }
+
+  .submit-group .action-btn {
+    width: 100%;
+    min-height: 46px;
+    font-size: 14px;
+  }
 }
 
 @media print {
@@ -421,7 +539,6 @@ tbody tr:hover {
     <img src="./logo.jpeg" alt="Logo" class="header-logo">
   </a>
   <div class="header-actions">
-    <a href="./index.html" class="back-btn">← Voltar ao Portal</a>
     <img src="./k.jpeg" alt="k" class="header-k">
   </div>
 </header>
@@ -434,9 +551,9 @@ tbody tr:hover {
         <h1>📋 Lançamento de Inventário</h1>
         <p id="fonteInfo">Preencha a contagem física para registrar na aba <code>INVENTARIO</code> do Google Sheets.</p>
       </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button type="button" class="action-btn" onclick="sincronizarGoogleSheets()">🔄 Sincronizar Planilha</button>
-        <button type="button" class="action-btn btn-dark" onclick="imprimirRelatorio()">🖨️ Imprimir Relatório</button>
+      <div class="top-actions">
+        <button type="button" class="action-btn" onclick="sincronizarGoogleSheets()">🔄 Sincronizar</button>
+        <button type="button" class="action-btn btn-dark btn-imprimir-mobile" onclick="imprimirRelatorio()">🖨️ Imprimir</button>
       </div>
     </div>
 
@@ -445,11 +562,11 @@ tbody tr:hover {
       <div class="form-grid">
         <div class="field">
           <label for="campoEnd">END.</label>
-          <input type="text" id="campoEnd" placeholder="Ex: 1K1-G10">
+          <input type="text" id="campoEnd" placeholder="Ex: 1K1-G10" autocapitalize="characters">
         </div>
         <div class="field">
           <label for="campoCodigo">CODIGO *</label>
-          <input type="text" id="campoCodigo" placeholder="Ex: 1214012" required oninput="autoPreencherCodigo()">
+          <input type="text" id="campoCodigo" placeholder="Ex: 1214012" required oninput="autoPreencherCodigo()" autocapitalize="characters">
         </div>
         <div class="field col-wide">
           <label for="campoDescr">DESCR. *</label>
@@ -457,7 +574,7 @@ tbody tr:hover {
         </div>
         <div class="field">
           <label for="campoQnt">QNT. *</label>
-          <input type="number" step="any" id="campoQnt" placeholder="0" required>
+          <input type="number" step="any" inputmode="decimal" id="campoQnt" placeholder="0" required>
         </div>
         <div class="field">
           <label for="campoStatus">STATUS</label>
@@ -468,16 +585,16 @@ tbody tr:hover {
             <option value="D">Divergente</option>
           </select>
         </div>
-        <div class="field">
+        <div class="field col-full-mobile">
           <label for="campoObs">OBS</label>
           <input type="text" id="campoObs" placeholder="Observação opcional">
         </div>
-        <div class="field">
+        <div class="field col-full-mobile">
           <label for="campoData">DATA</label>
           <input type="date" id="campoData">
         </div>
-        <div class="field" style="display:flex; gap:8px;">
-          <button type="submit" class="action-btn btn-dark" id="btnSalvar" style="width:100%; justify-content:center;">✅ Registrar Contagem</button>
+        <div class="field submit-group">
+          <button type="submit" class="action-btn btn-dark" id="btnSalvar" style="width:100%;">✅ Registrar Contagem</button>
           <button type="button" class="action-btn" id="btnCancelarEdicao" onclick="cancelarEdicao()" style="display:none;">Cancelar</button>
         </div>
       </div>
@@ -485,7 +602,7 @@ tbody tr:hover {
     </form>
   </section>
 
-  <section class="portal-card">
+  <section class="portal-card relatorio-card">
     <div class="print-only-header">
       <div>
         <h2>Relatório de Inventário — Ferramentas Lakatos</h2>
@@ -517,7 +634,7 @@ tbody tr:hover {
     </div>
 
     <div class="filter-bar no-print">
-      <input type="text" id="buscaGeral" placeholder="Filtrar relatório por Endereço, Código, Descrição ou Observação...">
+      <input type="search" id="buscaGeral" placeholder="Filtrar por Endereço, Código, Descrição ou Obs...">
       <select id="filtroStatus">
         <option value="">Todos os Status</option>
         <option value="C">C (Contado)</option>
@@ -539,7 +656,7 @@ tbody tr:hover {
           <tr>
             <th onclick="ordenar('end')">END. <span class="no-print">↕</span></th>
             <th onclick="ordenar('codigo')">CODIGO <span class="no-print">↕</span></th>
-            <th onclick="ordenar('descr')">DESCR. <span class="no-print">↕</span></th>
+            <th class="col-descr" onclick="ordenar('descr')">DESCR. <span class="no-print">↕</span></th>
             <th onclick="ordenar('qnt')">QNT. <span class="no-print">↕</span></th>
             <th onclick="ordenar('status')">STATUS <span class="no-print">↕</span></th>
             <th onclick="ordenar('obs')">OBS <span class="no-print">↕</span></th>
@@ -799,7 +916,7 @@ function editarItem(id) {
 
   document.getElementById("btnSalvar").textContent = "💾 Atualizar Contagem";
   document.getElementById("btnCancelarEdicao").style.display = "inline-flex";
-  document.getElementById("campoEnd").focus();
+  document.getElementById("formInventario").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function cancelarEdicao() {
@@ -868,7 +985,7 @@ function atualizarTabela() {
       <tr>
         <td>${r.end ? `<span class="end-code">${escapeHtml(r.end)}</span>` : "—"}</td>
         <td><strong>${escapeHtml(r.codigo || "—")}</strong></td>
-        <td>${escapeHtml(r.descr || "—")}</td>
+        <td class="col-descr">${escapeHtml(r.descr || "—")}</td>
         <td><strong>${Number(r.qnt).toLocaleString("pt-BR")}</strong></td>
         <td><span class="st-pill ${classeSt}">${escapeHtml(st)}</span></td>
         <td>${escapeHtml(r.obs || "—")}</td>
