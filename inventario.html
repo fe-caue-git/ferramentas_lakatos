@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Inventário — Ferramentas Lakatos</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{--blue:#201c1c;--navy:#000000;--accent:#dc2626;--bg:#f3f6fa;--line:#dce4ed;--muted:#65758b}
 *{box-sizing:border-box}
@@ -79,7 +80,7 @@ header {
 }
 
 .portal-wrap {
-  max-width: 1340px;
+  max-width: 1420px;
   margin: 28px auto 40px;
   padding: 0 18px;
   display: grid;
@@ -216,7 +217,7 @@ header {
 
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -313,6 +314,14 @@ tbody tr:hover {
   background: #f1f5f9;
 }
 
+tbody tr.linha-divergente {
+  background: #fef2f2 !important;
+}
+
+tbody tr.linha-divergente:hover {
+  background: #fee2e2 !important;
+}
+
 .end-code {
   font-family: monospace;
   font-weight: 700;
@@ -329,12 +338,33 @@ tbody tr:hover {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.st-c { background: #e0f2fe; color: #0369a1; }
-.st-f { background: #dcfce7; color: #15803d; }
-.st-p { background: #fef3c7; color: #b45309; }
-.st-d { background: #fee2e2; color: #b91c1c; }
+.st-contado { background: #e0f2fe; color: #0369a1; }
+.st-finalizado { background: #dcfce7; color: #15803d; }
+.st-pendente { background: #fef3c7; color: #b45309; }
+.st-divergente { background: #fee2e2; color: #b91c1c; }
+
+.div-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.div-sim {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.div-nao {
+  background: #f1f5f9;
+  color: #475569;
+}
 
 .mini-btn {
   border: 1px solid var(--line);
@@ -390,7 +420,8 @@ tbody tr:hover {
   }
 
   .relatorio-card,
-  .btn-imprimir-mobile {
+  .btn-imprimir-mobile,
+  .btn-importar-mobile {
     display: none !important;
   }
 
@@ -539,7 +570,6 @@ tbody tr:hover {
     <img src="./logo.jpeg" alt="Logo" class="header-logo">
   </a>
   <div class="header-actions">
-    <a href="./index.html" class="back-btn">← Portal</a>
     <img src="./k.jpeg" alt="k" class="header-k">
   </div>
 </header>
@@ -550,11 +580,13 @@ tbody tr:hover {
     <div class="top-header">
       <div>
         <h1>📋 Lançamento de Inventário</h1>
-        <p id="fonteInfo">Preencha a contagem física para registrar na aba <code>INVENTARIO</code> do Google Sheets.</p>
+        <p id="fonteInfo">Preencha a contagem física para registrar na aba <code>INVENTARIO</code> do Google Sheets ou importe um Excel (Coluna H = Qtd. Sistema).</p>
       </div>
       <div class="top-actions">
         <button type="button" class="action-btn" onclick="sincronizarGoogleSheets()">🔄 Sincronizar</button>
+        <button type="button" class="action-btn btn-importar-mobile" onclick="abrirSeletorExcel()">📥 Importar Excel</button>
         <button type="button" class="action-btn btn-dark btn-imprimir-mobile" onclick="imprimirRelatorio()">🖨️ Imprimir</button>
+        <input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importarExcel(event)">
       </div>
     </div>
 
@@ -580,10 +612,10 @@ tbody tr:hover {
         <div class="field">
           <label for="campoStatus">STATUS</label>
           <select id="campoStatus">
-            <option value="C">Contado</option>
-            <option value="F">Finalizado</option>
-            <option value="P">Pendente</option>
-            <option value="D">Divergente</option>
+            <option value="Contado">Contado</option>
+            <option value="Finalizado">Finalizado</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Divergente">Divergente</option>
           </select>
         </div>
         <div class="field col-full-mobile">
@@ -628,6 +660,10 @@ tbody tr:hover {
         <span>Zerados (= 0)</span>
         <strong id="kpiZerados">0</strong>
       </div>
+      <div class="kpi-card zero">
+        <span>Divergentes (Col. H)</span>
+        <strong id="kpiDivergentes">0</strong>
+      </div>
       <div class="kpi-card">
         <span>Soma das Peças</span>
         <strong id="kpiSomaPecas">0</strong>
@@ -638,15 +674,16 @@ tbody tr:hover {
       <input type="search" id="buscaGeral" placeholder="Filtrar por Endereço, Código, Descrição ou Obs...">
       <select id="filtroStatus">
         <option value="">Todos os Status</option>
-        <option value="C">C (Contado)</option>
-        <option value="F">F (Finalizado)</option>
-        <option value="P">P (Pendente)</option>
-        <option value="D">D (Divergente)</option>
+        <option value="Contado">Contado</option>
+        <option value="Finalizado">Finalizado</option>
+        <option value="Pendente">Pendente</option>
+        <option value="Divergente">Divergente</option>
       </select>
       <select id="filtroSaldo">
         <option value="">Todas as Quantidades</option>
         <option value="COM_SALDO">Somente Qnt &gt; 0</option>
         <option value="ZERADOS">Somente Zerados (= 0)</option>
+        <option value="DIVERGENTES">Somente Divergentes (Qnt ≠ Col. H)</option>
       </select>
       <button type="button" class="action-btn" onclick="limparFiltros()">Limpar</button>
     </div>
@@ -659,6 +696,8 @@ tbody tr:hover {
             <th onclick="ordenar('codigo')">CODIGO <span class="no-print">↕</span></th>
             <th class="col-descr" onclick="ordenar('descr')">DESCR. <span class="no-print">↕</span></th>
             <th onclick="ordenar('qnt')">QNT. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('qtdSistema')">SISTEMA (H) <span class="no-print">↕</span></th>
+            <th onclick="ordenar('diferenca')">DIVERGÊNCIA <span class="no-print">↕</span></th>
             <th onclick="ordenar('status')">STATUS <span class="no-print">↕</span></th>
             <th onclick="ordenar('obs')">OBS <span class="no-print">↕</span></th>
             <th onclick="ordenar('data')">DATA <span class="no-print">↕</span></th>
@@ -677,6 +716,8 @@ const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbyMans8yg
 
 const CATALOGO_DADOS = {"1121100": ["PINO EXTRATOR TIPO A 4X200", "0A01-C03"], "1503328": ["ADAPTADOR PARA SAIDA SIMPLES DROPSA", "1U2-H09"], "2439756": ["CANT FIX REGUA POT", "1U2-G08"], "1410326": ["NIPLE LATAO DUPLO 1/4 NPT", "1U2-F07"], "1503230": ["ULTRASENSOR DROPSA", "1U2-E09"], "1404166": ["ESPIGAO MANG 1.1/2XRMNPT1.1/4", "1U2-E02"], "1503303": ["FATIA DROPSA NP 0,105", "1U2-D09"], "1503029": ["PLUG 1/8 BSP DROPSA", "1U2-B08"], "1503322": ["PARAFUSO 7 FATIAS DROPSA", "1U2-A08"], "1103220": ["ABRACADEIRA CANO STAUFF D=40MM SIMPLES", "1U2-A01"], "1411004": ["SILENCIADOR 1/2", "1U1-J07"], "1003079": ["CONECT M12 RETO 5POL MACHO", "1U1-J06"], "1411003": ["SILENCIADOR 3/8", "1U1-I09"], "1501059": ["MANOMETRO 250 BAR", "1U1-I06"], "1103228": ["ABRACADEIRA CANO STAUFF D=63MM SIMPLES", "1U1-F09"], "2411289": ["BUCHA VOL REG FORNO _x009d_20X_x009d_25X25", "1U1-B07"], "1405056": ["SUB-BASE INDIVIDUAL ISO 3", "1T2-I03"], "1405112": ["VAL SIM SOL 5/2 1/2 3000L/MIN M12 24VDC", "1T2-E01"], "1411005": ["SILENCIADOR 3/4", "1T2-D06"], "1103221": ["ABRACADEIRA CANO STAUFF D=40MM DUPLA", "1V1-F02"], "1404025": ["FIXA P FLANGE TRAS DE CIL 100", "1W1-B01"], "1405405": ["LUVA RED AT VALV ROT 2\"", "1W1-H08"], "1034018": ["DISTRIBUIDOR CONVERSOR 16IO PARAF. IOLIN", "1W2-A01"], "2436094": ["ESTRUT SUP TROCA MOLDE", "PINTURA"], "2419753": ["PL FIX SUP 900X730 D90 60T", "PINTURA"], "2404404": ["COLUNA PRS 60T D90X2535MM", "PATIO"], "2314002": ["MN RODA Ø109 RETA", "MONTAGEM"], "2314001": ["MN RODA Ø109 M-C", "MONTAGEM"], "1220021": ["PARAF ZN ISO 7380 M6X1 - 16", "GRADE"], "2419888": ["PL FIX INF 900X730 D90 60T", "EXTERNO"], "511019": ["TUBO PPR AR D=63BR 3M (AZUL)", "2U1-I08"], "1215208": ["PORCA PARLOCK M12X1,75", "2Q2-F01"], "1022664": ["ETIQACRI55X15 TRAC DESBESP", "2J2-M04"], "1410735": ["TERM GIRAT 90GR FEM JIC37 MANG1/4", "1T1-E07"], "1022600": ["ETIQ ACRI BT AVAN€O", "2J2-G03"], "2413300": ["CONEX ESP G1 1-4 ENTR AR", "1Z3-A02"], "2426012": ["ARRUELA FORNO PARA CHAPA 3MM", "1Z2-F02"], "2439339": ["FIX REGULAGEM PRENSA", "1Z1-F06"], "1503301": ["FATIA DROPSA NP 0,045", "1Z1-D04"], "1003185": ["SENSOR STRAIN LINK DST53-A250U", "1Z1-A06"], "1011403": ["PLUGUE 380V 4P ATE 16A", "1X2-F01"], "1011401": ["TOMADA 380V 4P ATE 16A EMBUT", "1X2-A03"], "1009400": ["CABO ENCODER JZSP-CVP07-10-E", "1X1-E01"], "1302110": ["MANIPULO ROSC MACH M10X1.5 H50", "1X1-C03"], "1023651": ["3-PHASE INFEED TERMINAL", "1X1-B03"], "1022663": ["ETIQACRI55X15 LEV BOBESP", "2J2-D05"], "1405030": ["VAL SOL 5/2 1/8 TIGRE SIM", "1T1-E05"], "1503300": ["FATIA DROPSA NP 0,025", "1T1-D01"], "2413288": ["TUBO C ROSCA 1 1-4 X 1 1-2 X 315", "1Q1-A01"], "2402758": ["SUP BOMBA DE LUB", "1P2-G09"], "2402932": ["CH FIX TOMADA ESTEIRA", "1P2-D03"], "2402810": ["SUPORTE DISTRIBUIDOR LUBRIFICA", "1P2-D02"], "2439376": ["SUPT ESTEIRA EMPILHADOR", "1P2-B04"], "2432004": ["EIXO KSG - 160/200", "1P2-B02"], "2417575": ["COPO TAMPA MOLA EIXO CF", "1P1-E02"], "2432108": ["CONEX T LUBRIF 1-8X1-4X1-4NPT", "1P1-D07"], "2429218": ["PINO MARTELO", "1Q1-A07"], "2402088": ["SUP EST LINK PRENSA TC TENS", "1P1-A03"], "2404502": ["EIXO FIXO D40X188,5 CF PRS", "1O1-C06"], "2403819": ["EIXO DESVIO CORR PRS 38T", "1O1-B03"], "2404059": ["COLUNA MESA CIL C-F", "1O1-A01"], "2421042": ["PORCA FLANGE TR 30X3 DIR BRZ", "1N2-J04"], "2425085": ["BATENTE PU CP PRS 38T", "1N2-E03"], "2403764": ["EIXO MOV FRONTAL FORNO TC", "1N2-A06"], "1114030": ["ROTEX GS 24 (19X24)", "1M2-E05"], "1114056": ["ROTEX GS 38 (38X35)", "1M2-E02"], "1110030": ["ROL ESF 6003Z", "1M1-H05"], "2438074": ["EIXO CREM M3 D50 L362,5 Z39 10", "1M1-F01"], "2417243": ["TAMPA ROL Ø85 TC-E", "1M1-E01"], "1103214": ["ABRACADEIRA MANGOTINHO 32-37", "1O2-A02"], "1014051": ["RES CER 650W 220V OLHAL 248X63 ST", "PISO2"], "2439850": ["SUPT FIX REGUA POT 350", "1Q1-B03"], "2402799": ["SUP BRACO TROCA MOLDE", "1Q1-D02"], "1503315": ["FATIA FINAL DROPSA NP", "1T1-B06"], "2426348": ["CALCO FIX PINO MESA TROCA MOLD", "1S2-K07"], "2413008": ["TIRANTE M5X30 DIAM3/8 L=100MM", "1S2-D05"], "1201400": ["DIN-912 M10 x 40 INOX", "1S1-H07"], "2426014": ["ARRUELA FIXA M8", "1R2-F09"], "2426334": ["ESPACAD M12 C-M", "1R2-D09"], "1210014": ["ANEL RET P/ EIXO-DIN 471-Ø 17", "1R1-M07"], "1210017": ["ANEL RET P/ EIXO-DIN 471-Ø 20", "1R1-L07"], "2413011": ["TIRANTE M5X30 DIAM3/8 L=50MM", "1R1-G02"], "2411255": ["BUCHA DE BRONZE Ø20XØ30X25", "1Q1-C09"], "2406182": ["CH PEGA MOV X FORNO REG TC", "1R1-E05"], "1209078": ["PINO ELAST DIN1481 Ø08X026", "1R1-D09"], "1222056": ["PARAF CORPO RET Ø20X080 M16", "1R1-D06"], "2415029": ["VOLANTE PMVO 140C FURO D16-D8", "1R1-D04"], "2418162": ["FLANGE P EIXO MOV FORNO", "1R1-C05"], "1014006": ["BARRAMENTO TIPO D(651MMX12MM)", "1R1-A07"], "2432103": ["EIXO KSG 80-100 ESP M16X1,5", "1R1-A02"], "2404512": ["EIXO PRIS TOP CF CIL 80 R10 D120", "1Q2-F07"], "2421095": ["PORCA SEX 25X100 ROSCA M68X6", "1Q2-E07"], "2403960": ["EIXO MOLA D49X84 CF PRS 40T", "1Q2-E02"], "2421096": ["PORCA FLG SEX 25X100 M68X6", "1Q1-F03"], "1214039": ["ARR PRESSAO 128 A - M30", "1Q1-F02"], "2432009": ["BASE KSG - 160/200", "1R1-E02"], "1014055": ["RES CER 325W 220V OLHAL 118X63 ST", "PISO2"], "1014070": ["RES CER 650W OL 248X63 ST CCHAPA", "PISO2"], "1014072": ["RES CER 325W OL 118X63 ST SSUP", "PISO2"], "1017502": ["CABO CONT NUM 4X0,75", "0C3-C02"], "2430203": ["GUIA ENT PLAST AQB TCE3", "0C2-C01"], "2E45715": ["DOBRADI€A EMP PET 1CV C3030A", "0C2-B01"], "2499185": ["ALU RED 19,05X420 M8", "0C2-B00"], "1017597": ["CABO PARA MOTORES 4G2,5", "0C1-C02"], "2E45714": ["PL BASE EMP M 1CV C3030A", "0C1-B00"], "2E45713": ["EXTRATOR EMP M 1CV C3030A", "0C1-B00"], "2E45706": ["ACUM EMP PET 1CV C3030A", "0C1-B00"], "2E45705": ["PRS APARA EMP PET 1CV C3030A", "0C1-B00"], "2E45721": ["COLUNA 2§ EST D EXT DIA 9,5", "0C1-A01"], "2410912": ["ESTRUT LAT INF CAV 700-1000", "0C4-A00"], "2E45720": ["COLUNA 1§ EST D EXT DIA 11", "0C1-A01"], "1312020": ["RODIZIO FIXO 75MM 80KG", "0B3-B01"], "1312021": ["RODIZIO GIRAT 75MM C FREIO 80KG", "0B2-C01"], "1113208": ["WAF20DRN63MP4 0,2KW I10,25 M1B", "0B2-C00"], "1115146": ["CORREIA LISA AZUL 13,89MX708MM", "0B2-A02"], "2404513": ["BARRA ROSCADA M16X750", "0B1-A00"], "1017500": ["CABO CONT NUM 2X0,75", "0A4-A00"], "2426642": ["ESPACADOR CANT PROT ESTEIRA 4M", "0A1-A01"], "1012213": ["TRILHO COMPRIMENTO 3M", "0A1-A01"], "2429186": ["JOELHO TETA 115X65MM 40T", "0A1-A00"], "2429184": ["JOELHO I 115MM 40T", "0A1-A00"], "2197892": ["KIT SAG NUTRIPLAN 767", "0A1-000"], "2E45712": ["SUPORTE FIXO LATERAL", "0C1-A01"], "3023999": ["CHAVE ALLEN 4MM LONGA ABAULADA", "0A01-C03"], "2E45707": ["CH FIX EST 1 EMP MOLDE 1CV C30", "0C4-A00"], "2E45710": ["PL TRAS EST2 EMP PET 1CV C3030", "0C4-A00"], "1009051": ["SERVMOT11.5NM3000RPM400VCFABSY", "0F2-C01"], "1004106": ["CALCO DE SEG 150-200 MM 20 TON", "0F2-B01"], "1108817": ["CX PASS 243X174X143MM STECK", "0F1-A00"], "1106816": ["CX PASS 154X110X70 STECK", "0F1-A00"], "1406032": ["VALV EXT OP 3/2V 1.1.2 NF 24,9CV MAC", "0E4-A01"], "1405020": ["VAL SOL 3/2 3/4 P2BAR", "0E4-A01"], "2432105": ["FLAUTA AR VACUO ENT 2.1-2", "0E4-A00"], "2431247": ["PERFIL ALU 40X40 (750MM) - CAN", "0E4-A00"], "2410462": ["SUPT SERVO PRS SUCATA EMP CREM", "0E3-C00"], "2402139": ["BASE BOBINADOR TC 15", "0E3-B00"], "2E45708": ["PL FIX EST2 EMP PET 1CV C3030A", "0C4-A00"], "1104127": ["CART BOMB FRANCO VAZ. NL/MIN", "0E3-A01"], "410079": ["BORR SIL 4 TRANSPARENTE P MOL", "0E2-A00"], "1410231": ["MANGUEIRA PUN 12 VERDE", "0E1-B02"], "2432114": ["BLOCO BASE BOMBA PNEUMATICA", "0E1-A00"], "2432090": ["FLAUTA MOLDE POSTICO PARALELA", "0E1-A00"], "1012214": ["CABO CHATO 5X 1,5MM2", "0D3-C02"], "2410911": ["ESTRUT LAT SUP CAV 700-1000", "0D3-A02"], "2439834": ["TUBO CENTRAL CAV ESTEIRA", "0D3-A01"], "2309241": ["CM BUCHA GUIA MIRANDA D40", "0D3-A00"], "1101224": ["CLIMATIZADOR AR AGUA 2000W RITTAL", "0D2-C03"], "2430189": ["PROT GUIA ENTR PLAST AQB", "0D2-A01"], "410081": ["BORR SIL TUBO 8X3 P MOLDE", "0E2-A00"], "3012900": ["CHAVE COMBINADA 24MM", "0A01-C03"], "3012670": ["BOCAL DEFLETOR TOCHA PLASMA 220818", "0A01-C03"], "2307142": ["MN TRILHO AL TC 5,5M", "0A01-C03"], "2307140": ["MN REG ENTR CORR DIR", "0A01-C03"], "2307139": ["MN REG ENTR CORR ESQ", "0A01-C03"], "2307118": ["MN MANCAL ENT PLAST 2", "0A01-C03"], "2307087R2": ["MN AEF CENTRAL MANU TRAVA", "0A01-C03"], "2305230": ["CM EXAUSTOR PARTICULAS 5CV", "0A01-C03"], "2305130": ["MN BRACO TROCA MOLDE", "0A01-C03"], "2307182": ["MN ENTRADA PLAST ROLO DUPLO", "0A01-C03"], "2304054": ["CM PROT SAIDA NR12", "0A01-C03"], "2213078": ["MN BASE GIRO EMP SIE CREM", "0A01-C03"], "2213064": ["MN CONJ SINCR EMP 830X660 CREM", "0A01-C03"], "2210048": ["PAINEL DE LED LAKATOS", "0A01-C03"], "2206054": ["SUB IHM TCE 600X475X155 SEN", "0A01-C03"], "2203055": ["MN PLACA SAIDA CORR TRAC ES", "0A01-C03"], "2203054": ["MN PLACA SAIDA CORR TRAC DIR", "0A01-C03"], "1302001": ["VOLANTE PMVO 140C", "0A01-C03"], "1022669": ["ETIQACRI55X15 REG P EXTRESP", "ZZZZZZZZ"], "1014085": ["RES CER 650W OLHAL 250X63 CTK SSUP ELS", "PISO2"], "1014084": ["RES CER 650W OLHAL 250X63 CTK ELS", "PISO2"], "2213079": ["MN FIX EIXO RED BASE EMP SIE FUND", "0A01-C03"], "3012672": ["ELETRODO TOCHA PLASMA 220842", "0A01-C03"], "2307186": ["MN TRILHO AL TC 0,65M", "0A01-C03"], "2307252": ["MN CAV AEF SIE SAIDA PLAST", "0A01-C03"], "3003018": ["MACACO HID 2 TON 7630301", "0A01-C03"], "2440847": ["MESA TROCA MOLDE", "0A01-C03"], "2418295": ["FLANGE FIX CIL 80 C-F", "0A01-C03"], "2404546": ["EIXO LINK SINCR ENG CORR EMP", "0A01-C03"], "2404545": ["EIXO SINCRONISMO EMP PNEU", "0A01-C03"], "2307190": ["MN KA47AD3+SERVOSIE23,9NM", "0A01-C03"], "2402986": ["BL FIX PRS 38T INTERMEDIARIO", "0A01-C03"], "2319018": ["CM ELEV ESTEIRA 750MM", "0A01-C03"], "2315023": ["MN SISTEMA SUSPENSO ARTICULADO", "0A01-C03"], "2315002": ["SISTEMA SUSPENSO 2011", "0A01-C03"], "2312293": ["MN PORTA ACESSO TCE3R", "0A01-C03"], "2312292": ["MN PORTA ACESSO TRAS TC", "0A01-C03"], "2312231": ["MN PORTA ACESSO TC", "0A01-C03"], "2311129": ["KH47AD2 I=9,1 M4+SERVO SIE 9,5NM", "0A01-C03"], "2309486": ["CM MANCAL GUIA CREM D40 CF", "0A01-C03"], "2309281": ["MN KH87-AD4 INF+SERVOSIE33,4NM", "0A01-C03"], "2309237": ["MN MOTOR LINK PRS 38T", "0A01-C03"], "2307276": ["ENTR PLAST AQB P700", "0A01-C03"], "2319019": ["CM BUCHA MOV ESTEIRA 750MM", "0A01-C03"], "1017004": ["CABO A/C 750V 1,5MM2 AZ", "0F3-A00"], "1214018": ["ARR LISA DIN 125A M16", "1L2-K09"], "2429157": ["CHEVROLET TC PRS 38T EC300MM", "0A01-C03"], "2423031": ["MANCAL PRINC TC-E2", "0A01-C03"], "2422188": ["PINO D50X125 LF TC", "0A01-C03"], "2305256": ["MEMBRANA GERVACUO KASPAR", "0A01-C03"], "2203001": ["MN ENGRENAGEM LIVRE CORR TCS", "0A01-C03"], "2201005": ["SM ESTIC CORR PLAST CIL 80", "0A01-C03"], "1410039": ["CONEXAO RAPIDA RETA 1/2 16", "0A01-C03"], "1405072": ["VAL SOL 5/3 CEN ABE-EXAUS ISO3", "0A01-C03"], "2E46904": ["PL BASE FIXA EMP MOLD PS 20CV", "ZZZZZZZZ"], "1014082": ["RES CER 650W OLHAL 250X63 ST ELS", "PISO2"], "2431164": ["CANT PROT TRILHO TC 5,5M", "0A01-C03"], "2431203": ["CANT PROT TRILHO TCE3R 1,38M", "0A01-C03"], "2431251": ["PERFIL ALU 40X80 4000MM", "0A01-C03"], "1213007": ["OLHAL MACHO M30 X 3,5 - 3200 K", "0B2-B01"], "2418251": ["FLG AD4 SIE 33,4NM FUND", "0B1-C00"], "2309093": ["MN EST AUTO LINK PRS 3 TCM ILL", "0B1-B00"], "2309026": ["MN EST LINK PRENSA 11 TC", "0B1-A01"], "2432005": ["EIXO KSG - 80 - 100", "0B1-A00"], "2438016": ["ENG 08B1 DIN Z16 P1-2 TPB L30 F35", "0A1-B00"], "1014023": ["BARRAMENTO TIPO O(2620MMX12MM)", "0A1-B00"], "2E39312A": ["INOX 304 #4,76X20X21", "0A1-A03"], "1014024": ["BARRAMENTO TIPO P(2100MMX12MM)", "0A1-A01"], "3002345": ["DISCO DE CORTE 4.1/2 X 1.00 MM", "0A1-000"], "2410624": ["BASE TRILHO EMP TCE3R", "PINTURA"], "2M52099": ["SPARE PARTS MOLDE 8CV M EMP PET BASE 1-2 ROCAM", "0A01-C03"], "2M51999": ["SPARE PARTS MOLDE PET 8CV TP 1-2 ROCAMBOLE 62", "0A01-C03"], "2M47109": ["PL CHOQUE M PS 9 CV PRATO 21", "0A01-C03"], "2M08250": ["FACA GRAFICA ART 107", "0A01-C03"], "2M08150": ["FACA GRAFICA ART 105", "0A01-C03"], "2M08050": ["FACA GRAFICA ART 102", "0A01-C03"], "2M07950": ["FACA GRAFICA ART 102", "0A01-C03"], "3004952": ["MACHO MAQ M6X1 1 PC FURO CEG", "0A01-C03"], "2410622": ["BASE ESTR EMP CURSO 140MM", "PINTURA"], "2410621": ["ESTRUTURA BACH EMP PATIN", "PINTURA"], "2410620": ["ESTRUT BASE GIRO EMP FUND", "PINTURA"], "1410003": ["ARUELA VED PNEU 3/8", "1U2-L10"], "1404128": ["ESPIGAO MANG 1 X RMNPT 1.1/2", "1U2-F03"], "2311088": ["MN BUCHA CREM MOV EMP18", "1U2-E04"], "1408001": ["CANT DE FIXACAO MIDI/MAXI UNID", "1U1-F05"], "1405403": ["VALV ESF 3 VIAS FURO L 2\"", "1U1-E02"], "1407012": ["REGULADOR DE FLUXO CIL 3/8", "1U1-C06"], "1104153": ["MEMBRANA GERADOR VACUO KASPAR", "1T2-J08"], "1404126": ["ESPIGAO MANG1.1/2XRMNPT1.1/2", "1V2-D01"], "1308117": ["ANEL DE FIXACAO 7012 D30XD55", "1T2-J04"], "2411069R1": ["BUCHA ROL LIN TC Ø62XØ40X70 R1", "1T2-C06"], "1408104": ["VAL FECHAMENTO 1/2 PROG", "1T1-E06"], "1408032": ["VAL FECHAMENTO 1/2", "1T1-E04"], "1405095": ["VAL SIM SOL 5/2 1\" 5000L/MIN M12 24VDC", "1T1-C02"], "2413276": ["SUP SENSOR IND FIM DE CURSO 1", "1S2-N08"], "2413272": ["SUPT SENS IND M12", "1R2-H08"], "2439306": ["SPT FIX REDUTOR EMP FUND 2", "1R2-F05"], "2402635": ["ARRUELA HASTE CREMALHEIRA BASE MOLA", "1R2-E09"], "2309121": ["MN BUCHA PLACA MOVEL TC 38T", "0B3-A01"], "1020002": ["TERM PINO IL 0,75MM2 1 CABO CZ", "1W2-K07"], "2410613": ["ESTRUT DESBOB TCE3R", "PINTURA"], "2410560": ["ESTRUT BASE PATIN EMP 830X660", "PINTURA"], "1112470": ["ORING 2X130 NBR", "2N1-Q06"], "1209727": ["PINO DIN8734 _x009d_10X25", "2N1-K06"], "2499125": ["BASE DOBRADICA", "2M1-J05"], "1224026": ["ENSAT ROSCA AUTOCORTANTE M8X1,25 15MM", "2M1-I03"], "1022652": ["ETIQ ACRI 55X15 TRACAO DESB", "2K2-N04"], "1224027": ["ENSAT ROSCA AUTOCORTANTE M6X1 12MM", "2I1-N07"], "2499126": ["DOBRADICA EXTERNA", "2I1-E06"], "2402914": ["CHAPA FIX BACH REGULAVEL", "1Z3-F01"], "2418180": ["FLANGE GUIA BACH", "1Z3-C03"], "2426301": ["BUCHA ESPACADOR D30XD20X18", "1Z2-K06"], "1115125": ["POLIA EM V SIMPLES CANAL A FØ14 CH5", "1Z2-J03"], "2404123": ["EIXO ARV CREM EMP FUND", "1Z2-J02"], "2402630": ["ARRUELA HASTE CREMALHEIRA EMP", "1Z2-H06"], "1023583": ["MINI DISJ CURVA B 1P 10A 5SL1 SIEM", "1Y2-B05"], "1015070": ["TERMOPAR K FIX OLHAL D5MM CB3M BLIND", "1X1-G07"], "1011133": ["CONECT TERRA 2.5MM2 CWELL", "1X1-E07"], "1309151": ["MOLA DAN LEV DEXT32 X 44", "2I1-E05"], "1410370": ["MANGUEIRA DE BORR 1/4 1 TR ACO 220BAR", "0C1-A02"], "1014002": ["ISOLADOR CER SUP P/ BARRAMENTO", "0C1-B00"], "3012119": ["PAQUIMETRO 150MM", "1H1-J09"], "1410044": ["CONEXAO RAPIDA EM L 1/8 8", "1H1-G04"], "1410176": ["T TUBO 6", "1H1-F08"], "1410126": ["LUVA AL 1/4 GAS", "1H1-F06"], "1410025": ["CONEXAO RAPIDA RETA 1/8 6", "1H1-F03"], "1410035": ["CONEXAO RAPIDA RETA 3/8 16", "1H1-F02"], "1410233": ["TEE TUBO 4-6-4", "1H1-E09"], "1410024": ["CONEXAO RAPIDA RETA 1/8 8", "1H1-E03"], "1501074": ["NIPLE RED JIC4 X 1/4 BSP INOX 220BAR", "1H1-L11"], "1501070": ["CONEXAO RAP L 1/8 6 150 BAR ORIENT", "1H1-E01"], "1501051": ["UNIAO 6X1/8 G INST 150BAR", "1H1-D01"], "1410185": ["T TUBO 16", "1H1-C01"], "1410058": ["CONEXAO RAPIDA EM L 1/2 16", "1H1-B02"], "3012091": ["TUBO CAPILAR LATAO Ø 0,4 400", "1H2-C14"], "1215207": ["PORCA PARLOCK M10X1,50", "1L2-H03"], "1214005": ["ARR DIN 9021 F-A M8 ABA LARG", "1L2-D09"], "1201035": ["PARAF GEOMET DIN 912C.C. M6X1,0-20", "1L1-I09"], "1201165": ["PARAF GEOMET DIN-912 M20X100", "1L1-I05"], "1209202": ["PINO GUIA 16MM X 32MM", "1L1-G07"], "2426040": ["ARRUELA ESPAC Ø63XØ42X1,5MM", "1L1-B03"], "1215206": ["PORCA PARLOCK M08X1,25", "1K1-K04"], "1201160": ["PARAF GEOMET DIN-912 M30 X100", "1K1-A01"], "1103174": ["NIPLE GALV DUPL RED1.1/2X1.1/4", "1J2-J04"], "1404129": ["ESPIGAO MANG 1.1/2 X RMNPT 2", "1J2-D10"], "1103177": ["NIPLE GALV DUPL RED 2.1/2X2", "1J2-C02"], "1410177": ["CONEXAO EM T TUBO-TUBO 8", "1H1-M10"], "1103031": ["TEE GALV 1.1/2", "1J2-B01"], "1209212": ["PINO GUIA Ø20MM X 40MM", "1J1-H03"], "1501081": ["NIPLE LUB JIC4 1/8BSP 220BAR", "1J1-G03"], "1604017": ["TRAVA DE MEDIA RESISTENCIA - 115 - 50GR", "1J1-E02"], "3012176": ["QUIMATIC 2 PARA ALUMINIO", "1J1-D07"], "3002390": ["VEDA ROSCA - FIRLON", "1I2-A01"], "1411001": ["SILENCIADOR 1/8", "1I1-J07"], "3004232": ["BROCA DIN 338 HSS Ø8 X 117", "1H2-E02"], "3012834": ["QUIMATIC 3 PARA METAIS DE ELEVADA DUREZ", "1J1-H07"], "1110033": ["ROL ESF 6006Z", "1M1-A01"], "1410054": ["CONEXAO RAPIDA EM L 3/8 16", "1H1-B01"], "1410078": ["CON. EM L 1/2 16 12", "1H1-A02"], "1410356": ["MANGUEIRA PA6X1 NATURAL", "0E1-C04"], "1401150": ["DNC-50-30-PPV-A", "0E1-A01"], "1103831": ["LUVA TRANS PPR 40X FEM1.1/4 (VERDE)", "0E1-A00"], "2404166": ["EIXO ARV INF PRS 60T", "0D4-A00"], "2402824": ["CANT BASE PRS TCM", "0D3-C03"], "1014092": ["CAMISETA FIBRA DE VIDRO SILICONE 8MM", "0D3-C02"], "2439230": ["SUPORTE FLAUTAS SUPERIOR", "0D3-C01"], "2309381": ["MN PORTA BUCHA FLG TORQUE", "0D3-A00"], "2309424": ["CM MARTELO EC411 60T", "0D1-C01"], "1110177": ["ROL ESF 6317-Z", "0E2-A02"], "2439538": ["SUP BASE TROCA MOLDE", "0D1-B02"], "2411347": ["BUCHA PRE CARGA SOLDADA TR60X3", "0C4-A00"], "2419826": ["PLACA BRACO TORQUE KH97", "0C3-C03"], "2439724": ["BASE TOP CF PRS", "0C3-C01"], "1303002": ["VIBRASTOP INTER 5-8 (5000KG)", "0C3-B00"], "1009412": ["CAB POT B1EV-10(A)-E", "0C3-A02"], "1017514": ["CABO CONT NUM 16X0,75", "0C2-C02"], "2439220": ["SUP CIL 200 PRE CARGA SUP", "0C1-B00"], "2422031": ["PINO 25 X112 B TORQUE TC-E", "0D1-B00"], "1208021": ["BUJAO DIN 908 1/4", "1H1-A10"], "1410038": ["CONEXAO RAPIDA RETA 1/2 12", "1H1-A02"], "1125010": ["TALHA ELETRICA", "0G4-A01"], "1009678": ["RESISTOR DE FREN 45 OHMS 1450W", "0G3-C01"], "2418300": ["FLANGE FIX CIL 80 C-F", "0G2-C00"], "2410596": ["BASE CENT 4 GUIAS FUND", "0G1-C02"], "2432008": ["BASE KSG - 80 - 100 - 125", "0G1-A00"], "1111045": ["CORRENTE DIN 08B1 1-2", "0F4-A01"], "1007026": ["IHM TS1100I 10.2", "0F2-B00"], "1103456": ["CHAVE DE FLUXO PALHETA 1POL 15LPM", "0F1-C00"], "1406318": ["VALV 3/2 1.1/2 B24V 24900L/MI", "0E4-A01"], "2404167": ["EIXO ARV SUP PRS 60T", "0E4-A00"], "2410449": ["SUP CX DE BORNE FORNO SUP TC", "0E3-C02"], "2412116": ["CX BORNES FRN 2900", "0E2-C02"], "1401394": ["CDQ2WB100-15DZ", "0E2-C01"], "2439709": ["SUPORTE FLAUTA INF", "0E2-B02"], "1017006": ["CABO A/C 750V 1,5MM2 PR", "0F3-A00"], "1003177": ["CABO RM12F 8P-A PUR 10M", "0F3-B01"], "2426641": ["ESPACADOR CANT PROT ESTEIRA 2,5", "0G1-A00"], "1009646": ["RESISTOR DE FREN 160 OHMS 800W", "0G3-C01"], "1009647": ["RESISTOR DE FREN 70 OHMS 1600W", "0G3-B02"], "1009648": ["RESISTOR DE FREN 27 OHMS 5600W", "0G3-A01"], "2439511": ["GUIA CORR ROL ESTIC MANUAL", "0G2-B01"], "2402887": ["CORPO DO ESTIC CORR PLAST", "0G2-B00"], "1106253": ["CX IHM #18 475X600X155 11 BOT CHOICE", "0G2-A03"], "2417570": ["TAMPA TUBO ENT PLAST", "0G2-A00"]};
 
+const STATUS_VALIDOS = ["Contado", "Finalizado", "Pendente", "Divergente"];
+
 let registros = [];
 let ordemAtual = { coluna: null, asc: true };
 let timerBuscaDados = null;
@@ -685,6 +726,14 @@ let autoPreenchidoDados = false;
 
 function norm(v) {
   return String(v ?? "").trim().toUpperCase();
+}
+
+function parseNumero(v) {
+  if (typeof v === "number") return Number.isNaN(v) ? null : v;
+  const s = String(v ?? "").trim().replace(/\s+/g, "").replace(",", ".");
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isNaN(n) ? null : n;
 }
 
 function escapeHtml(str) {
@@ -699,6 +748,44 @@ function setStatus(msg, isErro = false) {
   const el = document.getElementById("mensagemStatus");
   el.textContent = msg;
   el.classList.toggle("erro", isErro);
+}
+
+function formatarStatusPadrao(valor) {
+  const cleaned = norm(valor);
+  if (cleaned === "CONTADO" || cleaned.startsWith("CONT")) return "Contado";
+  if (cleaned === "FINALIZADO" || cleaned.startsWith("FIN")) return "Finalizado";
+  if (cleaned === "PENDENTE" || cleaned.startsWith("PEND")) return "Pendente";
+  if (cleaned === "DIVERGENTE" || cleaned.startsWith("DIV")) return "Divergente";
+  return "";
+}
+
+function extrairStatus(row) {
+  const raw =
+    row["STATUS"] ??
+    row.STATUS ??
+    row.status ??
+    row.Status ??
+    row["SIT."] ??
+    row.SIT ??
+    row.sit ??
+    "";
+  return formatarStatusPadrao(raw);
+}
+
+function calcularDivergenciaItem(qnt, qtdSistema) {
+  if (qtdSistema === null || qtdSistema === undefined || qtdSistema === "") {
+    return { temDivergencia: false, diferenca: null };
+  }
+  const nQnt = Number(qnt) || 0;
+  const nSis = Number(qtdSistema);
+  if (Number.isNaN(nSis)) {
+    return { temDivergencia: false, diferenca: null };
+  }
+  const diff = Number((nQnt - nSis).toFixed(4));
+  return {
+    temDivergencia: diff !== 0,
+    diferenca: diff
+  };
 }
 
 function aplicarDadosProduto(dados, codigoDigitado) {
@@ -739,9 +826,7 @@ async function buscarNaAbaDadosPlanilha(codigoDigitado) {
     const dados = await resp.json();
     if (idReq !== reqBuscaAtual) return;
     aplicarDadosProduto(dados, codigoDigitado);
-  } catch (_) {
-    // Mantém o que já foi preenchido localmente ou digitado pelo usuário
-  }
+  } catch (_) {}
 }
 
 function autoPreencherCodigo() {
@@ -771,38 +856,43 @@ function autoPreencherCodigo() {
   }, 300);
 }
 
-function extrairStatus(row) {
-  const raw =
-    row["STATUS"] ??
-    row.STATUS ??
-    row.status ??
-    row.Status ??
-    row["SIT."] ??
-    row.SIT ??
-    row.sit ??
-    "";
-  const cleaned = norm(raw);
-  if (["C", "F", "P", "D"].includes(cleaned)) return cleaned;
-  if (cleaned.startsWith("CONT")) return "C";
-  if (cleaned.startsWith("FIN")) return "F";
-  if (cleaned.startsWith("PEND")) return "P";
-  if (cleaned.startsWith("DIV")) return "D";
-  return "";
+function formatarDataValor(valor) {
+  if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
+    return valor.toISOString().slice(0, 10);
+  }
+  if (typeof valor === "number" && valor > 20000 && typeof XLSX !== "undefined") {
+    const parsed = XLSX.SSF.parse_date_code(valor);
+    if (parsed && parsed.y && parsed.m && parsed.d) {
+      const mm = String(parsed.m).padStart(2, "0");
+      const dd = String(parsed.d).padStart(2, "0");
+      return `${parsed.y}-${mm}-${dd}`;
+    }
+  }
+  return String(valor ?? "").trim();
 }
 
 function normalizarLinha(row, idx = 0) {
   const qntNum = Number(row["QNT."] ?? row.QNT ?? row.qnt ?? row.quantidade ?? 0);
+  const qntFinal = Number.isNaN(qntNum) ? 0 : qntNum;
+  const qtdSistema = row.qtdSistema !== undefined && row.qtdSistema !== null
+    ? parseNumero(row.qtdSistema)
+    : parseNumero(row["SISTEMA"] ?? row["QTD SISTEMA"] ?? row["QTD_SISTEMA"] ?? row["COLUNA H"] ?? null);
+
   const stExtraido = extrairStatus(row);
+  const { temDivergencia, diferenca } = calcularDivergenciaItem(qntFinal, qtdSistema);
 
   return {
     id: row.id ?? row.linha ?? (idx + 2),
     end: String(row["END."] ?? row.END ?? row.end ?? "").trim().toUpperCase(),
     codigo: String(row.CODIGO ?? row.codigo ?? row["COD."] ?? "").trim(),
     descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? row.descricao ?? "").trim(),
-    qnt: Number.isNaN(qntNum) ? 0 : qntNum,
-    status: stExtraido || "C",
+    qnt: qntFinal,
+    qtdSistema: qtdSistema,
+    divergente: temDivergencia,
+    diferenca: diferenca,
+    status: stExtraido || (temDivergencia ? "Divergente" : "Contado"),
     obs: String(row.OBS ?? row.obs ?? row.observacoes ?? "").trim(),
-    data: String(row.DATA ?? row.data ?? "").trim()
+    data: formatarDataValor(row.DATA ?? row.data ?? "")
   };
 }
 
@@ -858,7 +948,7 @@ async function sincronizarGoogleSheets() {
 async function salvarContagem(event) {
   event.preventDefault();
 
-  const statusSelecionado = norm(document.getElementById("campoStatus").value) || "C";
+  const statusSelecionado = formatarStatusPadrao(document.getElementById("campoStatus").value) || "Contado";
 
   const payload = {
     action: "salvar_inventario",
@@ -900,9 +990,9 @@ async function salvarContagem(event) {
 
     cancelarEdicao();
     document.getElementById("formInventario").reset();
-    document.getElementById("campoStatus").value = "C";
+    document.getElementById("campoStatus").value = "Contado";
     document.getElementById("campoData").value = new Date().toISOString().slice(0, 10);
-    setStatus("Contagem registrada com sucesso.");
+    setStatus(`Contagem registrada com status "${statusSelecionado}".`);
     await sincronizarGoogleSheets();
   } catch (err) {
     setStatus("Erro ao salvar contagem: " + err.message, true);
@@ -911,17 +1001,107 @@ async function salvarContagem(event) {
   }
 }
 
+function abrirSeletorExcel() {
+  document.getElementById("inputExcel").click();
+}
+
+async function importarExcel(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (typeof XLSX === "undefined") {
+    setStatus("Biblioteca de leitura Excel não carregada. Verifique a conexão com a internet.", true);
+    event.target.value = "";
+    return;
+  }
+
+  try {
+    setStatus(`Lendo arquivo "${file.name}" e confrontando com a Coluna H...`);
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
+    const primeiraAba = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[primeiraAba];
+
+    // Lê como matriz para acessar diretamente a Coluna H (índice 7)
+    const matriz = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+    if (!matriz || matriz.length < 2) {
+      setStatus("A planilha importada está vazia ou sem linhas de dados.", true);
+      event.target.value = "";
+      return;
+    }
+
+    const cabecalho = matriz[0].map(h => norm(h));
+    const idxEnd = cabecalho.findIndex(h => ["END.", "END", "ENDERECO", "ENDEREÇO"].includes(h));
+    const idxCod = cabecalho.findIndex(h => ["CODIGO", "CÓDIGO", "COD.", "COD"].includes(h));
+    const idxDescr = cabecalho.findIndex(h => ["DESCR.", "DESCR", "DESCRICAO", "DESCRIÇÃO"].includes(h));
+    const idxQnt = cabecalho.findIndex(h => ["QNT.", "QNT", "QTD.", "QTD", "QUANTIDADE", "CONTAGEM"].includes(h));
+    const idxStatus = cabecalho.findIndex(h => ["STATUS", "SITUACAO", "SITUAÇÃO", "SIT."].includes(h));
+    const idxObs = cabecalho.findIndex(h => ["OBS", "OBSERVACAO", "OBSERVAÇÃO", "OBSERVACOES", "OBSERVAÇÕES"].includes(h));
+    const idxData = cabecalho.findIndex(h => ["DATA", "DT"].includes(h));
+    const idxColH = 7; // Coluna H (A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7)
+
+    const importados = [];
+    for (let i = 1; i < matriz.length; i++) {
+      const linha = matriz[i];
+      if (!Array.isArray(linha) || linha.every(c => String(c ?? "").trim() === "")) continue;
+
+      const endVal = idxEnd >= 0 ? linha[idxEnd] : linha[0];
+      const codVal = idxCod >= 0 ? linha[idxCod] : linha[1];
+      const descrVal = idxDescr >= 0 ? linha[idxDescr] : linha[2];
+      const qntVal = idxQnt >= 0 ? linha[idxQnt] : linha[3];
+      const statusVal = idxStatus >= 0 ? linha[idxStatus] : "";
+      const obsVal = idxObs >= 0 ? linha[idxObs] : "";
+      const dataVal = idxData >= 0 ? linha[idxData] : "";
+      const colHVal = linha.length > idxColH ? linha[idxColH] : "";
+
+      const item = normalizarLinha({
+        id: `excel-${Date.now()}-${i}`,
+        "END.": endVal,
+        CODIGO: codVal,
+        "DESCR.": descrVal,
+        "QNT.": parseNumero(qntVal) ?? 0,
+        qtdSistema: parseNumero(colHVal),
+        STATUS: statusVal,
+        OBS: obsVal,
+        DATA: dataVal
+      }, registros.length + importados.length);
+
+      if (item.codigo || item.descr) {
+        importados.push(item);
+      }
+    }
+
+    if (!importados.length) {
+      setStatus("Nenhum item válido encontrado na planilha importada.", true);
+      event.target.value = "";
+      return;
+    }
+
+    registros = registros.concat(importados);
+    const totalDiv = importados.filter(x => x.divergente).length;
+    atualizarTabela();
+    setStatus(
+      `Importados ${importados.length} item(ns) de "${file.name}". Divergências na Coluna H: ${totalDiv}.`
+    );
+  } catch (err) {
+    setStatus("Erro ao importar Excel: " + err.message, true);
+  } finally {
+    event.target.value = "";
+  }
+}
+
 function editarItem(id) {
   const item = registros.find(r => String(r.id) === String(id));
   if (!item) return;
 
+  const stPadrao = formatarStatusPadrao(item.status) || "Contado";
   autoPreenchidoDados = false;
   document.getElementById("editId").value = item.id;
   document.getElementById("campoEnd").value = item.end;
   document.getElementById("campoCodigo").value = item.codigo;
   document.getElementById("campoDescr").value = item.descr;
   document.getElementById("campoQnt").value = item.qnt;
-  document.getElementById("campoStatus").value = ["C", "F", "P", "D"].includes(item.status) ? item.status : "C";
+  document.getElementById("campoStatus").value = STATUS_VALIDOS.includes(stPadrao) ? stPadrao : "Contado";
   document.getElementById("campoObs").value = item.obs;
   document.getElementById("campoData").value = /^\d{4}-\d{2}-\d{2}$/.test(item.data) ? item.data : "";
 
@@ -939,16 +1119,18 @@ function cancelarEdicao() {
 
 function obterRegistrosFiltrados() {
   const termo = norm(document.getElementById("buscaGeral").value);
-  const st = norm(document.getElementById("filtroStatus").value);
+  const stFiltro = formatarStatusPadrao(document.getElementById("filtroStatus").value);
+  const temFiltroStatus = Boolean(document.getElementById("filtroStatus").value);
   const saldo = document.getElementById("filtroSaldo").value;
 
   const filtrados = registros.filter(r => {
-    const statusItem = extrairStatus(r);
-    if (st && statusItem !== st) return false;
+    const statusItem = formatarStatusPadrao(r.status) || "Contado";
+    if (temFiltroStatus && statusItem !== stFiltro) return false;
     if (saldo === "COM_SALDO" && !(Number(r.qnt) > 0)) return false;
     if (saldo === "ZERADOS" && Number(r.qnt) !== 0) return false;
+    if (saldo === "DIVERGENTES" && !r.divergente) return false;
     if (termo) {
-      const texto = `${r.end} ${r.codigo} ${r.descr} ${statusItem} ${r.obs} ${r.data}`.toUpperCase();
+      const texto = `${r.end} ${r.codigo} ${r.descr} ${r.qtdSistema ?? ""} ${r.diferenca ?? ""} ${statusItem} ${r.obs} ${r.data}`.toUpperCase();
       if (!texto.includes(termo)) return false;
     }
     return true;
@@ -957,8 +1139,8 @@ function obterRegistrosFiltrados() {
   if (ordemAtual.coluna) {
     const col = ordemAtual.coluna;
     filtrados.sort((a, b) => {
-      const va = a[col] ?? "";
-      const vb = b[col] ?? "";
+      const va = a[col] ?? -Infinity;
+      const vb = b[col] ?? -Infinity;
       if (typeof va === "number" && typeof vb === "number") {
         return ordemAtual.asc ? va - vb : vb - va;
       }
@@ -971,35 +1153,60 @@ function obterRegistrosFiltrados() {
   return filtrados;
 }
 
+function classeStatus(st) {
+  const s = formatarStatusPadrao(st) || "Contado";
+  if (s === "Finalizado") return "st-finalizado";
+  if (s === "Pendente") return "st-pendente";
+  if (s === "Divergente") return "st-divergente";
+  return "st-contado";
+}
+
 function atualizarTabela() {
   const filtrados = obterRegistrosFiltrados();
 
   const total = filtrados.length;
   const comSaldo = filtrados.filter(r => Number(r.qnt) > 0).length;
   const zerados = filtrados.filter(r => Number(r.qnt) === 0).length;
+  const divergentes = filtrados.filter(r => Boolean(r.divergente)).length;
   const somaPecas = filtrados.reduce((acc, r) => acc + (Number(r.qnt) || 0), 0);
 
   document.getElementById("kpiTotal").textContent = total;
   document.getElementById("kpiComSaldo").textContent = comSaldo;
   document.getElementById("kpiZerados").textContent = zerados;
+  document.getElementById("kpiDivergentes").textContent = divergentes;
   document.getElementById("kpiSomaPecas").textContent = somaPecas.toLocaleString("pt-BR");
 
   const tbody = document.getElementById("corpoTabela");
   if (!filtrados.length) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado.</td></tr>';
     return;
   }
 
   tbody.innerHTML = filtrados.map(r => {
-    const st = extrairStatus(r) || "C";
-    const classeSt = st === "F" ? "st-f" : st === "P" ? "st-p" : st === "D" ? "st-d" : "st-c";
+    const st = formatarStatusPadrao(r.status) || "Contado";
+    const sisTexto = (r.qtdSistema !== null && r.qtdSistema !== undefined)
+      ? Number(r.qtdSistema).toLocaleString("pt-BR")
+      : "—";
+
+    let divHtml = '<span class="div-badge div-nao">Sem Col. H</span>';
+    if (r.qtdSistema !== null && r.qtdSistema !== undefined) {
+      if (r.divergente) {
+        const sinal = r.diferenca > 0 ? "+" : "";
+        divHtml = `<span class="div-badge div-sim">Divergente (${sinal}${Number(r.diferenca).toLocaleString("pt-BR")})</span>`;
+      } else {
+        divHtml = '<span class="div-badge div-nao">OK</span>';
+      }
+    }
+
     return `
-      <tr>
+      <tr class="${r.divergente ? "linha-divergente" : ""}">
         <td>${r.end ? `<span class="end-code">${escapeHtml(r.end)}</span>` : "—"}</td>
         <td><strong>${escapeHtml(r.codigo || "—")}</strong></td>
         <td class="col-descr">${escapeHtml(r.descr || "—")}</td>
         <td><strong>${Number(r.qnt).toLocaleString("pt-BR")}</strong></td>
-        <td><span class="st-pill ${classeSt}">${escapeHtml(st)}</span></td>
+        <td>${escapeHtml(sisTexto)}</td>
+        <td>${divHtml}</td>
+        <td><span class="st-pill ${classeStatus(st)}">${escapeHtml(st)}</span></td>
         <td>${escapeHtml(r.obs || "—")}</td>
         <td style="white-space:nowrap;">${escapeHtml(r.data || "—")}</td>
         <td class="col-acoes no-print">
@@ -1037,6 +1244,7 @@ function imprimirRelatorio() {
   if (st) partes.push(`Status: ${st}`);
   if (saldo === "COM_SALDO") partes.push("Qnt > 0");
   if (saldo === "ZERADOS") partes.push("Qnt = 0");
+  if (saldo === "DIVERGENTES") partes.push("Somente Divergentes (Qnt ≠ Col. H)");
   if (busca) partes.push(`Busca: "${busca}"`);
 
   document.getElementById("resumoFiltroImpressao").textContent =
@@ -1055,6 +1263,7 @@ function imprimirRelatorio() {
   document.getElementById(id).addEventListener("change", atualizarTabela);
 });
 
+document.getElementById("campoStatus").value = "Contado";
 document.getElementById("campoData").value = new Date().toISOString().slice(0, 10);
 atualizarTabela();
 sincronizarGoogleSheets();
