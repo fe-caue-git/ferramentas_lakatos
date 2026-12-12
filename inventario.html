@@ -8,6 +8,7 @@
 <style>
 :root{--blue:#201c1c;--navy:#000000;--accent:#dc2626;--bg:#f3f6fa;--line:#dce4ed;--muted:#65758b}
 *{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#1d2938;-webkit-text-size-adjust:100%}
 
 header {
@@ -80,11 +81,14 @@ header {
 }
 
 .portal-wrap {
+  width: 100%;
   max-width: 1420px;
   margin: 28px auto 40px;
   padding: 0 18px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+  min-width: 0;
 }
 
 .portal-card {
@@ -93,6 +97,9 @@ header {
   border-radius: 14px;
   padding: 24px;
   box-shadow: 0 4px 18px rgba(28, 53, 80, 0.05);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .top-header {
@@ -139,6 +146,7 @@ header {
   cursor: pointer;
   transition: .2s;
   touch-action: manipulation;
+  white-space: nowrap;
 }
 
 .action-btn:hover {
@@ -174,6 +182,10 @@ header {
   grid-column: span 2;
 }
 
+.field {
+  min-width: 0;
+}
+
 .field label {
   display: block;
   font-size: 12px;
@@ -184,6 +196,7 @@ header {
 
 .field input, .field select {
   width: 100%;
+  min-width: 0;
   padding: 10px 12px;
   min-height: 42px;
   border: 1px solid var(--line);
@@ -201,6 +214,7 @@ header {
 .submit-group {
   display: flex;
   gap: 8px;
+  min-width: 0;
 }
 
 .status-msg {
@@ -209,6 +223,7 @@ header {
   font-weight: 700;
   color: #15803d;
   min-height: 18px;
+  overflow-wrap: anywhere;
 }
 
 .status-msg.erro {
@@ -217,7 +232,7 @@ header {
 
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -227,6 +242,7 @@ header {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px 16px;
+  min-width: 0;
 }
 
 .kpi-card span {
@@ -249,13 +265,19 @@ header {
 
 .filter-bar {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
+  grid-template-columns: minmax(180px, 2fr) minmax(140px, 1fr) minmax(160px, 1fr) auto;
   gap: 10px;
   margin-bottom: 16px;
+  min-width: 0;
+}
+
+.filter-bar > * {
+  min-width: 0;
 }
 
 .filter-bar input, .filter-bar select {
   width: 100%;
+  min-width: 0;
   padding: 10px 12px;
   min-height: 42px;
   border: 1px solid var(--line);
@@ -266,6 +288,8 @@ header {
 }
 
 .table-container {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--line);
@@ -289,7 +313,7 @@ thead {
 
 th {
   text-align: left;
-  padding: 11px 12px;
+  padding: 10px 10px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -301,9 +325,14 @@ th:hover {
 }
 
 td {
-  padding: 9px 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+td.col-descr {
+  max-width: 280px;
 }
 
 tbody tr:nth-child(even) {
@@ -377,6 +406,7 @@ tbody tr.linha-divergente:hover {
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
+  white-space: nowrap;
 }
 
 .mini-btn:hover {
@@ -388,10 +418,19 @@ tbody tr.linha-divergente:hover {
   display: none;
 }
 
-@media(max-width:900px) {
-  .filter-bar { grid-template-columns: 1fr 1fr; }
-  .filter-bar #buscaGeral { grid-column: 1 / -1; }
-  .form-grid .col-wide { grid-column: span 1; }
+@media(max-width:960px) {
+  .filter-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filter-bar #buscaGeral {
+    grid-column: 1 / -1;
+  }
+  .filter-bar > button {
+    grid-column: 1 / -1;
+  }
+  .form-grid .col-wide {
+    grid-column: span 1;
+  }
 }
 
 /* Mobile: header reduzido + apenas Lançamento de Inventário */
@@ -421,7 +460,7 @@ tbody tr.linha-divergente:hover {
 
   .relatorio-card,
   .btn-imprimir-mobile,
-  .btn-importar-mobile {
+  .btn-exportar-mobile {
     display: none !important;
   }
 
@@ -570,6 +609,7 @@ tbody tr.linha-divergente:hover {
     <img src="./logo.jpeg" alt="Logo" class="header-logo">
   </a>
   <div class="header-actions">
+    <!--<a href="./index.html" class="back-btn">← Portal</a>-->
     <img src="./k.jpeg" alt="k" class="header-k">
   </div>
 </header>
@@ -580,13 +620,12 @@ tbody tr.linha-divergente:hover {
     <div class="top-header">
       <div>
         <h1>📋 Lançamento de Inventário</h1>
-        <p id="fonteInfo">Preencha a contagem física para registrar na aba <code>INVENTARIO</code> do Google Sheets ou importe um Excel (Coluna H = Qtd. Sistema).</p>
+        <p id="fonteInfo">Preencha a contagem física para registrar na aba <code>INVENTARIO</code> do Google Sheets e exporte os itens filtrados para Excel.</p>
       </div>
       <div class="top-actions">
         <button type="button" class="action-btn" onclick="sincronizarGoogleSheets()">🔄 Sincronizar</button>
-        <button type="button" class="action-btn btn-importar-mobile" onclick="abrirSeletorExcel()">📥 Importar Excel</button>
+        <button type="button" class="action-btn btn-exportar-mobile" onclick="exportarFiltradosExcel()">📤 Exportar Excel</button>
         <button type="button" class="action-btn btn-dark btn-imprimir-mobile" onclick="imprimirRelatorio()">🖨️ Imprimir</button>
-        <input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importarExcel(event)">
       </div>
     </div>
 
@@ -876,7 +915,16 @@ function normalizarLinha(row, idx = 0) {
   const qntFinal = Number.isNaN(qntNum) ? 0 : qntNum;
   const qtdSistema = row.qtdSistema !== undefined && row.qtdSistema !== null
     ? parseNumero(row.qtdSistema)
-    : parseNumero(row["SISTEMA"] ?? row["QTD SISTEMA"] ?? row["QTD_SISTEMA"] ?? row["COLUNA H"] ?? null);
+    : parseNumero(
+        row["SISTEMA (H)"] ??
+        row["SISTEMA"] ??
+        row["QTD SISTEMA"] ??
+        row["QTD_SISTEMA"] ??
+        row["COLUNA H"] ??
+        row.H ??
+        row.h ??
+        null
+      );
 
   const stExtraido = extrairStatus(row);
   const { temDivergencia, diferenca } = calcularDivergenciaItem(qntFinal, qtdSistema);
@@ -1001,93 +1049,45 @@ async function salvarContagem(event) {
   }
 }
 
-function abrirSeletorExcel() {
-  document.getElementById("inputExcel").click();
-}
-
-async function importarExcel(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-
+function exportarFiltradosExcel() {
   if (typeof XLSX === "undefined") {
-    setStatus("Biblioteca de leitura Excel não carregada. Verifique a conexão com a internet.", true);
-    event.target.value = "";
+    setStatus("Biblioteca de exportação Excel não carregada. Verifique a conexão com a internet.", true);
     return;
   }
 
-  try {
-    setStatus(`Lendo arquivo "${file.name}" e confrontando com a Coluna H...`);
-    const buffer = await file.arrayBuffer();
-    const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
-    const primeiraAba = workbook.SheetNames[0];
-    const sheet = workbook.Sheets[primeiraAba];
-
-    // Lê como matriz para acessar diretamente a Coluna H (índice 7)
-    const matriz = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-    if (!matriz || matriz.length < 2) {
-      setStatus("A planilha importada está vazia ou sem linhas de dados.", true);
-      event.target.value = "";
-      return;
-    }
-
-    const cabecalho = matriz[0].map(h => norm(h));
-    const idxEnd = cabecalho.findIndex(h => ["END.", "END", "ENDERECO", "ENDEREÇO"].includes(h));
-    const idxCod = cabecalho.findIndex(h => ["CODIGO", "CÓDIGO", "COD.", "COD"].includes(h));
-    const idxDescr = cabecalho.findIndex(h => ["DESCR.", "DESCR", "DESCRICAO", "DESCRIÇÃO"].includes(h));
-    const idxQnt = cabecalho.findIndex(h => ["QNT.", "QNT", "QTD.", "QTD", "QUANTIDADE", "CONTAGEM"].includes(h));
-    const idxStatus = cabecalho.findIndex(h => ["STATUS", "SITUACAO", "SITUAÇÃO", "SIT."].includes(h));
-    const idxObs = cabecalho.findIndex(h => ["OBS", "OBSERVACAO", "OBSERVAÇÃO", "OBSERVACOES", "OBSERVAÇÕES"].includes(h));
-    const idxData = cabecalho.findIndex(h => ["DATA", "DT"].includes(h));
-    const idxColH = 7; // Coluna H (A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7)
-
-    const importados = [];
-    for (let i = 1; i < matriz.length; i++) {
-      const linha = matriz[i];
-      if (!Array.isArray(linha) || linha.every(c => String(c ?? "").trim() === "")) continue;
-
-      const endVal = idxEnd >= 0 ? linha[idxEnd] : linha[0];
-      const codVal = idxCod >= 0 ? linha[idxCod] : linha[1];
-      const descrVal = idxDescr >= 0 ? linha[idxDescr] : linha[2];
-      const qntVal = idxQnt >= 0 ? linha[idxQnt] : linha[3];
-      const statusVal = idxStatus >= 0 ? linha[idxStatus] : "";
-      const obsVal = idxObs >= 0 ? linha[idxObs] : "";
-      const dataVal = idxData >= 0 ? linha[idxData] : "";
-      const colHVal = linha.length > idxColH ? linha[idxColH] : "";
-
-      const item = normalizarLinha({
-        id: `excel-${Date.now()}-${i}`,
-        "END.": endVal,
-        CODIGO: codVal,
-        "DESCR.": descrVal,
-        "QNT.": parseNumero(qntVal) ?? 0,
-        qtdSistema: parseNumero(colHVal),
-        STATUS: statusVal,
-        OBS: obsVal,
-        DATA: dataVal
-      }, registros.length + importados.length);
-
-      if (item.codigo || item.descr) {
-        importados.push(item);
-      }
-    }
-
-    if (!importados.length) {
-      setStatus("Nenhum item válido encontrado na planilha importada.", true);
-      event.target.value = "";
-      return;
-    }
-
-    registros = registros.concat(importados);
-    const totalDiv = importados.filter(x => x.divergente).length;
-    atualizarTabela();
-    setStatus(
-      `Importados ${importados.length} item(ns) de "${file.name}". Divergências na Coluna H: ${totalDiv}.`
-    );
-  } catch (err) {
-    setStatus("Erro ao importar Excel: " + err.message, true);
-  } finally {
-    event.target.value = "";
+  const filtrados = obterRegistrosFiltrados();
+  if (!filtrados.length) {
+    setStatus("Não há itens filtrados para exportar para Excel.", true);
+    return;
   }
+
+  const linhas = filtrados.map(r => {
+    const st = formatarStatusPadrao(r.status) || "Contado";
+    const temSistema = r.qtdSistema !== null && r.qtdSistema !== undefined;
+    const divTexto = !temSistema
+      ? "Sem Col. H"
+      : (r.divergente ? `Divergente (${r.diferenca > 0 ? "+" : ""}${r.diferenca})` : "OK");
+
+    return {
+      "END.": r.end || "",
+      "CODIGO": r.codigo || "",
+      "DESCR.": r.descr || "",
+      "QNT.": Number(r.qnt) || 0,
+      "DIVERGÊNCIA": divTexto,
+      "STATUS": st,
+      "OBS": r.obs || "",
+      "SISTEMA (H)": temSistema ? Number(r.qtdSistema) : ""
+    };
+  });
+
+  const worksheet = XLSX.utils.json_to_sheet(linhas);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "INVENTARIO_FILTRADO");
+
+  const dataStr = new Date().toISOString().slice(0, 10);
+  const nomeArquivo = `inventario_filtrado_${dataStr}.xlsx`;
+  XLSX.writeFile(workbook, nomeArquivo);
+  setStatus(`Exportados ${filtrados.length} item(ns) filtrados para "${nomeArquivo}".`);
 }
 
 function editarItem(id) {
