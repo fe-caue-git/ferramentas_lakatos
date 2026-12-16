@@ -660,58 +660,79 @@ function imprimirListaFiltrada() {
   window.print();
 }
 
-async function carregarDoGoogleSheets() {
+// Callback chamado diretamente pelo Google Apps Script via JSONP (sem bloqueio de CORS)
+window.receberDadosMapa = function(json) {
   const info = document.getElementById("fonteInfo");
+  const tbody = document.getElementById("corpoTabela");
+
+  if (!json || json.ok === false) {
+    const msgErro = (json && json.erro) ? json.erro : "Resposta inválida do Apps Script.";
+    info.innerHTML = `<span style="color:#dc2626;font-weight:700;">Erro: ${msgErro}</span>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#dc2626;font-weight:700;">${msgErro}</td></tr>`;
+    return;
+  }
+
+  const linhas = Array.isArray(json) ? json : (json.linhas || []);
+
+  if (linhas.length === 0) {
+    info.innerHTML = `<span style="color:#d97706;font-weight:700;">Conectado com sucesso, mas a aba SEPARAÇÃO não retornou nenhuma linha preenchida.</span>`;
+    registros = [];
+    atualizarTabela();
+    return;
+  }
+
+  const mapeados = linhas
+    .map(row => {
+      let st = norm(row.M);
+      if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
+
+      return {
+        A: String(row.A ?? "").trim(),
+        B: String(row.B ?? "").trim(),
+        C: String(row.C ?? "").trim(),
+        F: String(row.F ?? "").trim(),
+        G: String(row.G ?? "").trim(),
+        J: String(row.J ?? "").trim(),
+        L: String(row.L ?? "").trim(),
+        M: st,
+        N: String(row.N ?? "").trim(),
+        O: String(row.O ?? "").trim()
+      };
+    })
+    .filter(r => r.A || r.B || r.C || r.F || r.G || r.J || r.L || r.M || r.N || r.O);
+
+  registros = mapeados;
+  info.textContent = `Atualizado da aba SEPARAÇÃO às ${new Date().toLocaleTimeString("pt-BR")} (${registros.length} itens carregados).`;
+  preencherFiltros();
+  atualizarTabela();
+};
+
+function carregarDoGoogleSheets() {
+  const info = document.getElementById("fonteInfo");
+  const tbody = document.getElementById("corpoTabela");
+
   if (!GOOGLE_SHEETS_API_URL) {
     info.textContent = "Configure a constante GOOGLE_SHEETS_API_URL no código.";
     return;
   }
 
   info.textContent = "Sincronizando colunas A, B, C, F, G, J, L, M, N, O da aba SEPARAÇÃO...";
-  try {
-    const sep = GOOGLE_SHEETS_API_URL.includes("?") ? "&" : "?";
-    const url = `${GOOGLE_SHEETS_API_URL}${sep}action=listar_mapa&_t=${Date.now()}`;
+  tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#65758b;">Carregando dados da planilha...</td></tr>';
 
-    const resp = await fetch(url, { cache: "no-store" });
-    if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status}`);
-    }
+  const scriptAntigo = document.getElementById("jsonpMapaScript");
+  if (scriptAntigo) scriptAntigo.remove();
 
-    const json = await resp.json();
-    if (json && json.ok === false) {
-      throw new Error(json.erro || "Falha ao ler a aba SEPARAÇÃO no Google Sheets.");
-    }
+  const sep = GOOGLE_SHEETS_API_URL.includes("?") ? "&" : "?";
+  const script = document.createElement("script");
+  script.id = "jsonpMapaScript";
+  script.src = `${GOOGLE_SHEETS_API_URL}${sep}action=listar_mapa&callback=receberDadosMapa&_t=${Date.now()}`;
 
-    const linhas = Array.isArray(json) ? json : (json.linhas || []);
+  script.onerror = function() {
+    info.innerHTML = '<span style="color:#dc2626;font-weight:700;">Falha na conexão com o Google Apps Script. Verifique a URL e se a implantação está como "Qualquer pessoa".</span>';
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#dc2626;">Não foi possível conectar ao Google Apps Script.</td></tr>';
+  };
 
-    const mapeados = linhas
-      .map(row => {
-        let st = norm(row.M);
-        if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
-
-        return {
-          A: String(row.A ?? "").trim(),
-          B: String(row.B ?? "").trim(),
-          C: String(row.C ?? "").trim(),
-          F: String(row.F ?? "").trim(),
-          G: String(row.G ?? "").trim(),
-          J: String(row.J ?? "").trim(),
-          L: String(row.L ?? "").trim(),
-          M: st,
-          N: String(row.N ?? "").trim(),
-          O: String(row.O ?? "").trim()
-        };
-      })
-      .filter(r => r.A || r.B || r.F || r.G || r.L || r.N);
-
-    registros = mapeados;
-    info.textContent = `Atualizado da aba SEPARAÇÃO às ${new Date().toLocaleTimeString("pt-BR")} (colunas A, B, C, F, G, J, L, M, N, O).`;
-    preencherFiltros();
-    atualizarTabela();
-  } catch (err) {
-    console.error("Erro ao carregar do Google Sheets:", err);
-    info.textContent = "Não foi possível atualizar do Google Sheets: " + err.message;
-  }
+  document.head.appendChild(script);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
