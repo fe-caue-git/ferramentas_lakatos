@@ -510,7 +510,7 @@ tbody tr:hover {
 </main>
 
 <script>
-const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbyMans8ygPAHv_ILvfekJdV3NGywgfUfBD6PPKIWxpQOWlbGnPK95N4uXGQ2NR9hXrQKg/exec";
+const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbx3K7br3GPbJj9K6ltD1wiLIsZnceYn0KwQ8Kl3Jk55rUeZCAq5q-jytucvMF_E8BXu9Q/exec";
 
 let registros = [];
 let ordemAtual = { coluna: null, asc: true };
@@ -716,7 +716,7 @@ function carregarDoGoogleSheets() {
     return;
   }
 
-  info.textContent = "Sincronizando colunas A, B, C, F, G, J, L, M, N, O da aba SEPARAÇÃO...";
+  info.textContent = "Sincronizando aba SEPARAÇÃO...";
   tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#65758b;">Carregando dados da planilha...</td></tr>';
 
   const scriptAntigo = document.getElementById("jsonpMapaScript");
