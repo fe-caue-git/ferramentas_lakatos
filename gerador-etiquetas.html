@@ -46,30 +46,6 @@ header {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-left: auto;
-}
-
-.back-btn {
-  text-decoration: none;
-  color: #fff;
-  border: 1px solid rgba(255,255,255,0.3);
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  transition: .2s;
-  white-space: nowrap;
-}
-
-.back-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
 .header-k {
   align-self: flex-start;
   height: 64px;
@@ -105,13 +81,14 @@ header {
 
 .preview-wrap{background:#edf2f7;border:1px dashed #bdcbd9;border-radius:9px;padding:24px 12px;display:flex;justify-content:center;align-items:center;min-height:240px;overflow:auto}
 
+/* DIMENSÃO EXATA: 7,5 cm (75mm) de largura x 2 cm (20mm) de altura */
 .label-box{
   width:var(--lbl-w, 75mm);
   height:var(--lbl-h, 20mm);
   background:#fff;
   color:#000;
   position:relative;
-  padding:var(--lbl-pad, 1.5mm 2.5mm);
+  padding:var(--lbl-pad, 1.2mm 2.5mm);
   overflow:hidden;
   font-family:Arial,sans-serif;
   display:flex;
@@ -120,11 +97,11 @@ header {
   box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 .label-top{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;line-height:1.0;flex-shrink:0}
-.label-top .meta-title{font-size:var(--fs-meta-lbl, 2.2mm);font-weight:700;color:#222}
-.label-top .value{font-size:var(--fs-meta-val, 3.3mm);font-weight:700;margin-top:0.2mm;word-break:break-all}
+.label-top .meta-title{font-size:var(--fs-meta-lbl, 2.0mm);font-weight:700;color:#222}
+.label-top .value{font-size:var(--fs-meta-val, 3.1mm);font-weight:700;margin-top:0.2mm;word-break:break-all}
 .code-block{text-align:right;min-width:35%}
 .label-box .extra{
-  font-size:var(--fs-extra, 2.2mm);
+  font-size:var(--fs-extra, 2.0mm);
   font-weight:700;
   text-align:center;
   white-space:nowrap;
@@ -137,18 +114,18 @@ header {
 .label-description{
   text-align:center;
   font-weight:700;
-  font-size:var(--fs-desc, 3.1mm);
+  font-size:var(--fs-desc, 2.9mm);
   line-height:1.05;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  margin:0.1mm 0 0.7mm;
+  margin:0.2mm 0 0.4mm;
   flex-shrink:0;
 }
 .label-box.multiline-desc .label-description{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.barcode-area{display:flex;justify-content:center;align-items:center;flex:1;min-height:0;padding-top:0.3mm;padding-bottom:1.5mm}
-.barcode-area svg{max-width:92%;height:var(--bc-h, 6.2mm);width:auto}
-.label-footer{position:absolute;right:2mm;bottom:0.6mm;font-size:1.5mm;line-height:1;color:#333}
+.barcode-area{display:flex;justify-content:center;align-items:center;flex:1;min-height:0;padding-top:0.2mm;padding-bottom:1.2mm}
+.barcode-area svg{max-width:92%;height:var(--bc-h, 5.8mm);max-height:100%;width:auto}
+.label-footer{position:absolute;right:2mm;bottom:0.5mm;font-size:1.4mm;line-height:1;color:#333}
 .label-box.no-op .op-block{visibility:hidden}
 .label-box.no-date .label-footer{display:none}
 
@@ -187,6 +164,7 @@ header {
     background:#fff!important;
     margin:0!important;
     padding:0!important;
+    width:var(--lbl-w, 75mm)!important;
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact;
   }
@@ -200,17 +178,18 @@ header {
   }
   #printArea.mode-roll{
     width:var(--lbl-w, 75mm)!important;
+    margin:0!important;
+    padding:0!important;
   }
   #printArea.mode-roll .label-box{
     width:var(--lbl-w, 75mm)!important;
     height:var(--lbl-h, 20mm)!important;
-    page-break-after:always;
-    break-after:page;
     margin:0!important;
+    overflow:hidden!important;
   }
-  #printArea.mode-roll .label-box:last-child{
-    page-break-after:auto;
-    break-after:auto;
+  #printArea.mode-roll .label-box + .label-box{
+    page-break-before:always;
+    break-before:page;
   }
   #printArea.mode-a4{
     display:flex!important;
@@ -218,7 +197,7 @@ header {
     align-content:flex-start;
     gap:3mm;
     padding:8mm;
-    width:100%!important;
+    width:210mm!important;
   }
   #printArea.mode-a4 .label-box{
     border:0.2mm dashed #bbb!important;
@@ -257,7 +236,7 @@ header {
       <div class="field">
         <label for="tamanho">Tamanho da etiqueta</label>
         <select id="tamanho">
-          <option value="75x20">75 × 20 mm (Zebra Padrão)</option>
+          <option value="75x20" selected>75 × 20 mm (7,5 cm × 2 cm — Padrão)</option>
           <option value="100x50">100 × 50 mm (Zebra Gôndola / Caixa)</option>
           <option value="60x40">60 × 40 mm (Zebra Produto)</option>
           <option value="50x30">50 × 30 mm (Zebra Compacta)</option>
@@ -319,7 +298,7 @@ header {
         <div class="label-footer" id="prevData"></div>
       </div>
     </div>
-    <p class="hint" id="printHint">Formato configurado: <b>75 × 20 mm</b>. Na janela de impressão, selecione a impressora Zebra, escala 100% e desative cabeçalhos/rodapés.</p>
+    <p class="hint" id="printHint">Formato configurado: <b>7,5 cm × 2 cm (75 × 20 mm)</b>. Na janela de impressão, selecione a impressora térmica, tamanho do papel <b>75 × 20 mm</b>, escala <b>100%</b> e margens em <b>Nenhum</b>.</p>
   </section>
 </main>
 
@@ -336,13 +315,13 @@ let consultaAtual=0;
 let extraPreenchidoAutomaticamente=false;
 
 const TAMANHOS={
-  '75x20':{w:'75mm',h:'20mm',a4:false,pad:'1.4mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.2mm',fsDesc:'3.0mm',fsExtra:'2.1mm',bcH:'6mm',bcPx:22,bcW:1.35,multi:false,nome:'75 × 20 mm (Zebra)'},
+  '75x20':{w:'75mm',h:'20mm',a4:false,pad:'1.2mm 2.5mm',fsMetaLbl:'2.0mm',fsMetaVal:'3.1mm',fsDesc:'2.9mm',fsExtra:'2.0mm',bcH:'5.8mm',bcPx:22,bcW:1.35,multi:false,nome:'7,5 cm × 2 cm (75 × 20 mm)'},
   '100x50':{w:'100mm',h:'50mm',a4:false,pad:'3mm 4mm',fsMetaLbl:'3mm',fsMetaVal:'4.8mm',fsDesc:'4.5mm',fsExtra:'3.2mm',bcH:'15mm',bcPx:55,bcW:1.8,multi:true,nome:'100 × 50 mm (Zebra)'},
   '60x40':{w:'60mm',h:'40mm',a4:false,pad:'2.2mm 3mm',fsMetaLbl:'2.4mm',fsMetaVal:'3.6mm',fsDesc:'3.4mm',fsExtra:'2.5mm',bcH:'11mm',bcPx:40,bcW:1.3,multi:true,nome:'60 × 40 mm (Zebra)'},
   '50x30':{w:'50mm',h:'30mm',a4:false,pad:'1.8mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.1mm',fsDesc:'2.9mm',fsExtra:'2.1mm',bcH:'8.5mm',bcPx:30,bcW:1.15,multi:false,nome:'50 × 30 mm (Zebra)'},
   '40x25':{w:'40mm',h:'25mm',a4:false,pad:'1.4mm 2mm',fsMetaLbl:'1.9mm',fsMetaVal:'2.7mm',fsDesc:'2.5mm',fsExtra:'1.9mm',bcH:'7mm',bcPx:25,bcW:1.0,multi:false,nome:'40 × 25 mm (Zebra)'},
   '100x150':{w:'100mm',h:'150mm',a4:false,pad:'6mm 6mm',fsMetaLbl:'4.5mm',fsMetaVal:'7.5mm',fsDesc:'6.8mm',fsExtra:'4.8mm',bcH:'36mm',bcPx:130,bcW:2.1,multi:true,nome:'100 × 150 mm (Zebra Expedição)'},
-  'a4_75x20':{w:'75mm',h:'20mm',a4:true,pad:'1.4mm 2.5mm',fsMetaLbl:'2.1mm',fsMetaVal:'3.2mm',fsDesc:'3.0mm',fsExtra:'2.1mm',bcH:'6mm',bcPx:22,bcW:1.35,multi:false,nome:'Folha A4 (Etiquetas 75 × 20 mm)'},
+  'a4_75x20':{w:'75mm',h:'20mm',a4:true,pad:'1.2mm 2.5mm',fsMetaLbl:'2.0mm',fsMetaVal:'3.1mm',fsDesc:'2.9mm',fsExtra:'2.0mm',bcH:'5.8mm',bcPx:22,bcW:1.35,multi:false,nome:'Folha A4 (Etiquetas 7,5 × 2 cm)'},
   'a4_100x50':{w:'100mm',h:'50mm',a4:true,pad:'3mm 4mm',fsMetaLbl:'3mm',fsMetaVal:'4.8mm',fsDesc:'4.5mm',fsExtra:'3.2mm',bcH:'15mm',bcPx:55,bcW:1.8,multi:true,nome:'Folha A4 (Etiquetas 100 × 50 mm)'}
 };
 
@@ -433,7 +412,7 @@ function atualizar(){
     $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. As etiquetas serão organizadas em grade na folha A4 (escala 100%, sem margens).`;
   }else{
     $('dynamicPageStyle').textContent=`@page{size:${cfg.w} ${cfg.h};margin:0}`;
-    $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. Na janela de impressão, selecione a impressora <b>Zebra</b>, papel do tamanho da etiqueta, escala <b>100%</b> e desative cabeçalhos/rodapés.`;
+    $('printHint').innerHTML=`Formato configurado: <b>${cfg.nome}</b>. Na janela de impressão, selecione a impressora térmica, tamanho do papel <b>${cfg.w} × ${cfg.h}</b>, escala <b>100%</b> e margens em <b>Nenhum</b>.`;
   }
 
   if(codigo && window.JsBarcode){
