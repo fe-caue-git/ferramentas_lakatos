@@ -658,52 +658,69 @@ function imprimirListaFiltrada() {
   window.print();
 }
 
-async function carregarDoGoogleSheets() {
+  async function carregarDoGoogleSheets() {
+  const info = document.getElementById("fonteInfo");
   if (!GOOGLE_SHEETS_API_URL) {
-    document.getElementById("fonteInfo").textContent =
-      "Configure a constante GOOGLE_SHEETS_API_URL no código para buscar direto do Google Sheets.";
+    info.textContent = "Configure a constante GOOGLE_SHEETS_API_URL no código para buscar direto do Google Sheets.";
     return;
   }
-  const info = document.getElementById("fonteInfo");
+
   info.textContent = "Sincronizando dados com o Google Sheets...";
   try {
-    const resp = await fetch(GOOGLE_SHEETS_API_URL);
+    const sep = GOOGLE_SHEETS_API_URL.includes("?") ? "&" : "?";
+    const url = `${GOOGLE_SHEETS_API_URL}${sep}action=listar_mapa&_t=${Date.now()}`;
+
+    const resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+
     const json = await resp.json();
-    const linhas = Array.isArray(json) ? json : (json.linhas || json.data || []);
+    if (json && json.ok === false) {
+      throw new Error(json.erro || "Falha ao ler a aba do mapa no Google Sheets.");
+    }
 
-    registros = linhas.map(row => {
-      let st = norm(row.STATUS || row.status);
-      if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
-      return {
-        sa: String(row.SA ?? row.sa ?? "").trim(),
-        cod: String(row["COD."] ?? row.COD ?? row.cod ?? "").trim(),
-        qnt: row.QNT ?? row.qnt ?? "",
-        descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? "").trim(),
-        lista: String(row.LISTA ?? row.SOLICIT ?? row.lista ?? "").trim(),
-        end: String(row["END."] ?? row.END ?? row.end ?? "").trim(),
-        status: st,
-        motivo: String(row["MOTIVO/OBSERVAÇÃO"] ?? row["OBSERVAÇÃO"] ?? row.motivo ?? "").trim(),
-        registro: String(row.REGISTRO ?? row.DATA ?? row.registro ?? "").trim()
-      };
-    });
+    const linhas = Array.isArray(json)
+      ? json
+      : (json.linhas || json.data || json.registros || []);
 
+    if (!Array.isArray(linhas) || linhas.length === 0) {
+      info.textContent = `Sincronizado às ${new Date().toLocaleTimeString("pt-BR")}, mas a aba não retornou itens.`;
+      return;
+    }
+
+    const mapeados = linhas
+      .map(row => {
+        let st = norm(row.STATUS ?? row.status);
+        if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
+
+        return {
+          sa: String(row.SA ?? row.sa ?? "").trim(),
+          cod: String(row["COD."] ?? row.COD ?? row.cod ?? "").trim(),
+          qnt: row.QNT ?? row.qnt ?? "",
+          descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? "").trim(),
+          lista: String(row.LISTA ?? row.SOLICIT ?? row.lista ?? "").trim(),
+          end: String(row["END."] ?? row.END ?? row.end ?? "").trim(),
+          status: st,
+          motivo: String(row["MOTIVO/OBSERVAÇÃO"] ?? row["OBSERVAÇÃO"] ?? row.motivo ?? "").trim(),
+          registro: String(row.REGISTRO ?? row.DATA ?? row.registro ?? "").trim()
+        };
+      })
+      .filter(r => r.sa || r.cod || r.descr || r.lista || r.end || r.motivo);
+
+    if (mapeados.length === 0) {
+      info.textContent = `Sincronizado às ${new Date().toLocaleTimeString("pt-BR")}, mas os registros vieram sem campos preenchidos.`;
+      return;
+    }
+
+    registros = mapeados;
     info.textContent = `Atualizado do Google Sheets às ${new Date().toLocaleTimeString("pt-BR")} (somente visualização).`;
     preencherFiltros();
     atualizarTabela();
   } catch (err) {
+    console.error("Erro ao carregar do Google Sheets:", err);
     info.textContent = "Não foi possível atualizar do Google Sheets: " + err.message;
   }
-}
-
-["buscaGeral", "filtroStatus", "filtroMotivo", "filtroLista"].forEach(id => {
-  document.getElementById(id).addEventListener("input", atualizarTabela);
-  document.getElementById(id).addEventListener("change", atualizarTabela);
-});
-
-preencherFiltros();
-atualizarTabela();
-if (GOOGLE_SHEETS_API_URL) {
-  carregarDoGoogleSheets();
 }
 </script>
 
