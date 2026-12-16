@@ -344,7 +344,6 @@ tbody tr:hover {
   .filter-bar { grid-template-columns: 1fr; }
 }
 
-/* Estilos exclusivos para impressão */
 @media print {
   @page {
     size: landscape;
@@ -440,7 +439,7 @@ tbody tr:hover {
     <div class="top-header no-print">
       <div>
         <h1>📦 Mapa de Separação — Pendências</h1>
-        <p id="fonteInfo">Consulta sincronizada com a planilha do Google Sheets (somente visualização).</p>
+        <p id="fonteInfo">Consulta sincronizada com a aba SEPARAÇÃO (colunas A, B, C, F, G, J, L, M, N, O).</p>
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span class="view-badge">👁️ Somente Visualização</span>
@@ -473,7 +472,7 @@ tbody tr:hover {
     </div>
 
     <div class="filter-bar">
-      <input type="text" id="buscaGeral" placeholder="Pesquisar por SA, Código, Descrição, Lista, Endereço ou Motivo...">
+      <input type="text" id="buscaGeral" placeholder="Pesquisar em qualquer coluna...">
       <select id="filtroStatus">
         <option value="">Todos os Status</option>
         <option value="PENDENTE">PENDENTE</option>
@@ -492,15 +491,16 @@ tbody tr:hover {
       <table>
         <thead>
           <tr>
-            <th onclick="ordenar('sa')">SA <span class="no-print">↕</span></th>
-            <th onclick="ordenar('cod')">COD. <span class="no-print">↕</span></th>
-            <th onclick="ordenar('qnt')">QNT <span class="no-print">↕</span></th>
-            <th onclick="ordenar('descr')">DESCR. <span class="no-print">↕</span></th>
-            <th onclick="ordenar('lista')">LISTA <span class="no-print">↕</span></th>
-            <th onclick="ordenar('end')">END. <span class="no-print">↕</span></th>
-            <th onclick="ordenar('status')">STATUS <span class="no-print">↕</span></th>
-            <th onclick="ordenar('motivo')">MOTIVO/OBSERVAÇÃO <span class="no-print">↕</span></th>
-            <th onclick="ordenar('registro')">REGISTRO <span class="no-print">↕</span></th>
+            <th onclick="ordenar('A')">SA <span class="no-print">↕</span></th>
+            <th onclick="ordenar('B')">COD. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('C')">QNT <span class="no-print">↕</span></th>
+            <th onclick="ordenar('F')">DESCR. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('G')">LISTA <span class="no-print">↕</span></th>
+            <th onclick="ordenar('J')">COL. J <span class="no-print">↕</span></th>
+            <th onclick="ordenar('L')">END. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('M')">STATUS <span class="no-print">↕</span></th>
+            <th onclick="ordenar('N')">MOTIVO/OBSERVAÇÃO <span class="no-print">↕</span></th>
+            <th onclick="ordenar('O')">REGISTRO <span class="no-print">↕</span></th>
           </tr>
         </thead>
         <tbody id="corpoTabela"></tbody>
@@ -510,14 +510,13 @@ tbody tr:hover {
 </main>
 
 <script>
-// Cole aqui a URL do seu Web App do Google Apps Script ou JSON publicado do Google Sheets
 const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbyMans8ygPAHv_ILvfekJdV3NGywgfUfBD6PPKIWxpQOWlbGnPK95N4uXGQ2NR9hXrQKg/exec";
 
-let registros = [{"sa": "325083", "cod": "2413015", "qnt": 3, "descr": "BARRAMENTO 220A L=170MM", "lista": "ele818", "end": "1H2-A03", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325083", "cod": "2413322", "qnt": 5, "descr": "BARRAMENTO 220A 294MM", "lista": "ele818", "end": "1S2-G06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325081", "cod": "1001507", "qnt": 7, "descr": "CONTATO 1NA P/BOTAO COMANDO SIEMENS", "lista": "ele818", "end": "1W1-I06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325081", "cod": "1003167", "qnt": 14, "descr": "CABO PUR MM12R FM12R 5000MM", "lista": "ele818", "end": "1W1-D02", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "04/11/2026"}, {"sa": "325086", "cod": "1106310", "qnt": 1, "descr": "ARMARIO 1000X1800X400 - TS8 8084500", "lista": "rit818", "end": "0C1-A04 - 0F1-B04", "status": "RESOLVIDO", "motivo": "EM INVENTARIO", "registro": "04/11/2026"}, {"sa": "325086", "cod": "1106314", "qnt": 1, "descr": "ARM C-RECORTE 1000X1800X400-TS8 8084500", "lista": "rit818", "end": "0D2-C04 - 0D3-A04", "status": "RESOLVIDO", "motivo": "EM INVENTARIO", "registro": "04/11/2026"}, {"sa": "325152", "cod": "2426014", "qnt": 2, "descr": "ARRUELA FIXA M8", "lista": "emp868", "end": "1R2-F09", "status": "PENDENTE", "motivo": "SEPARADO, MAS FALTA SALDO NO SISTEMA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2406230", "qnt": 1, "descr": "ESTRUT FRN 3600X940 C-REG P700", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "1014023", "qnt": 20, "descr": "BARRAMENTO TIPO O(2620MMX12...", "lista": "for868", "end": "0A1-B00", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2405997", "qnt": 3, "descr": "PROT FORNO 2600X940 INF", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325157", "cod": "2440158", "qnt": 1, "descr": "PROT 2 FORNO 3600X940 FORNO INF", "lista": "for868", "end": "PINTURA", "status": "RESOLVIDO", "motivo": "VERIFICAR SE E A GENTE Q SEPARA", "registro": "07/12/2026"}, {"sa": "325181", "cod": "2426014", "qnt": 2, "descr": "ARRUELA FIXA M8", "lista": "emp818", "end": "1R2-F09", "status": "PENDENTE", "motivo": "SEPARADO, MAS FALTA SALDO NO SISTEMA", "registro": "08/12/2026"}, {"sa": "325181", "cod": "2213067", "qnt": 2, "descr": "SUB PL PRS PLAST EMP 830X660 C", "lista": "emp818", "end": "0B3-B00", "status": "RESOLVIDO", "motivo": "VERIFICAR NA MONTAGEM", "registro": ""}, {"sa": "325181", "cod": "2319017", "qnt": 2, "descr": "CM BUCHA MOV ESTEIRA", "lista": "emp818", "end": "", "status": "PENDENTE", "motivo": "FALTA SALDO NO SISTEMA", "registro": "08/12/2026"}, {"sa": "325181", "cod": "2213074", "qnt": 1, "descr": "N BASE CENT 4GUIAS EMP FUND", "lista": "emp818", "end": "MONTAGEM", "status": "RESOLVIDO", "motivo": "VERIFICAR NA MONTAGEM", "registro": ""}, {"sa": "325238", "cod": "1312020", "qnt": 2, "descr": "RODIZIO FIXO 75MM 80KG", "lista": "est898", "end": "0B3-B01", "status": "RESOLVIDO", "motivo": "PEÇA DE FORNECEDOR ERRDO NO ESTOQUE", "registro": "09/12/2026"}, {"sa": "325214", "cod": "2402493", "qnt": 1, "descr": "SUPORTE SENSOR PLASTICO FINAL", "lista": "818mn*", "end": "1J2-I06", "status": "PENDENTE", "motivo": "NAO ENCONTRADO", "registro": "09/12/2026"}, {"sa": "325214", "cod": "1214206", "qnt": 4, "descr": "ARRUELA MB 6", "lista": "818mn*", "end": "1M2-C09", "status": "RESOLVIDO", "motivo": "NAO ENCONTRADO", "registro": "09/12/2026"}];
+let registros = [];
 let ordemAtual = { coluna: null, asc: true };
 
 function norm(v) {
-  return String(v || "").trim().toUpperCase();
+  return String(v ?? "").trim().toUpperCase();
 }
 
 function preencherFiltros() {
@@ -526,8 +525,8 @@ function preencherFiltros() {
   const mAtual = selMotivo.value;
   const lAtual = selLista.value;
 
-  const motivos = [...new Set(registros.map(r => norm(r.motivo)).filter(Boolean))].sort();
-  const listas = [...new Set(registros.map(r => String(r.lista || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+  const motivos = [...new Set(registros.map(r => norm(r.N)).filter(Boolean))].sort();
+  const listas = [...new Set(registros.map(r => String(r.G ?? "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
   selMotivo.innerHTML = '<option value="">Todos os Motivos</option>' +
     motivos.map(m => `<option value="${m}">${m}</option>`).join("");
@@ -554,11 +553,11 @@ function obterRegistrosFiltrados() {
   const lst = document.getElementById("filtroLista").value;
 
   let filtrados = registros.filter(r => {
-    if (st && norm(r.status) !== st) return false;
-    if (mot && norm(r.motivo) !== mot) return false;
-    if (lst && String(r.lista || "").trim() !== lst) return false;
+    if (st && norm(r.M) !== st) return false;
+    if (mot && norm(r.N) !== mot) return false;
+    if (lst && String(r.G ?? "").trim() !== lst) return false;
     if (termo) {
-      const textoLinha = `${r.sa} ${r.cod} ${r.descr} ${r.lista} ${r.end} ${r.status} ${r.motivo} ${r.registro}`.toUpperCase();
+      const textoLinha = `${r.A} ${r.B} ${r.C} ${r.F} ${r.G} ${r.J} ${r.L} ${r.M} ${r.N} ${r.O}`.toUpperCase();
       if (!textoLinha.includes(termo)) return false;
     }
     return true;
@@ -569,8 +568,10 @@ function obterRegistrosFiltrados() {
     filtrados.sort((a, b) => {
       const va = a[c] ?? "";
       const vb = b[c] ?? "";
-      if (typeof va === "number" && typeof vb === "number") {
-        return ordemAtual.asc ? va - vb : vb - va;
+      const na = Number(String(va).replace(",", "."));
+      const nb = Number(String(vb).replace(",", "."));
+      if (!isNaN(na) && !isNaN(nb) && va !== "" && vb !== "") {
+        return ordemAtual.asc ? na - nb : nb - na;
       }
       return ordemAtual.asc
         ? String(va).localeCompare(String(vb), "pt-BR", { numeric: true })
@@ -585,31 +586,32 @@ function atualizarTabela() {
   const filtrados = obterRegistrosFiltrados();
 
   document.getElementById("kpiTotal").textContent = filtrados.length;
-  document.getElementById("kpiPendentes").textContent = filtrados.filter(r => norm(r.status) === "PENDENTE").length;
-  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => norm(r.status) === "RESOLVIDO").length;
-  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.motivo).includes("NAO ENCONTRADO") || norm(r.motivo).includes("NÃO ENCONTRADO")).length;
-  document.getElementById("kpiFaltaSaldo").textContent = filtrados.filter(r => norm(r.motivo).includes("FALTA SALDO")).length;
+  document.getElementById("kpiPendentes").textContent = filtrados.filter(r => norm(r.M) === "PENDENTE").length;
+  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => norm(r.M) === "RESOLVIDO").length;
+  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.N).includes("NAO ENCONTRADO") || norm(r.N).includes("NÃO ENCONTRADO")).length;
+  document.getElementById("kpiFaltaSaldo").textContent = filtrados.filter(r => norm(r.N).includes("FALTA SALDO")).length;
 
   const tbody = document.getElementById("corpoTabela");
   if (filtrados.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado para os filtros selecionados.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado para os filtros selecionados.</td></tr>';
     return;
   }
 
   tbody.innerHTML = filtrados.map(r => {
-    const statusNorm = norm(r.status);
+    const statusNorm = norm(r.M);
     const stClass = statusNorm === "RESOLVIDO" ? "st-resolvido" : "st-pendente";
     return `
       <tr>
-        <td><strong>${r.sa || "—"}</strong></td>
-        <td><strong>${r.cod || "—"}</strong></td>
-        <td>${r.qnt !== "" ? r.qnt : "—"}</td>
-        <td>${r.descr || "—"}</td>
-        <td>${r.lista || "—"}</td>
-        <td>${r.end ? `<span class="end-code">${r.end}</span>` : "—"}</td>
-        <td><span class="status-pill ${stClass}">${statusNorm || "—"}</span></td>
-        <td>${r.motivo ? `<span class="${classeMotivo(r.motivo)}">${r.motivo}</span>` : "—"}</td>
-        <td style="white-space:nowrap;">${r.registro || "—"}</td>
+        <td><strong>${r.A || "—"}</strong></td>
+        <td><strong>${r.B || "—"}</strong></td>
+        <td>${r.C !== "" ? r.C : "—"}</td>
+        <td>${r.F || "—"}</td>
+        <td>${r.G || "—"}</td>
+        <td>${r.J || "—"}</td>
+        <td>${r.L ? `<span class="end-code">${r.L}</span>` : "—"}</td>
+        <td>${statusNorm ? `<span class="status-pill ${stClass}">${statusNorm}</span>` : "—"}</td>
+        <td>${r.N ? `<span class="${classeMotivo(r.N)}">${r.N}</span>` : "—"}</td>
+        <td style="white-space:nowrap;">${r.O || "—"}</td>
       </tr>
     `;
   }).join("");
@@ -658,14 +660,14 @@ function imprimirListaFiltrada() {
   window.print();
 }
 
-  async function carregarDoGoogleSheets() {
+async function carregarDoGoogleSheets() {
   const info = document.getElementById("fonteInfo");
   if (!GOOGLE_SHEETS_API_URL) {
-    info.textContent = "Configure a constante GOOGLE_SHEETS_API_URL no código para buscar direto do Google Sheets.";
+    info.textContent = "Configure a constante GOOGLE_SHEETS_API_URL no código.";
     return;
   }
 
-  info.textContent = "Sincronizando dados com o Google Sheets...";
+  info.textContent = "Sincronizando colunas A, B, C, F, G, J, L, M, N, O da aba SEPARAÇÃO...";
   try {
     const sep = GOOGLE_SHEETS_API_URL.includes("?") ? "&" : "?";
     const url = `${GOOGLE_SHEETS_API_URL}${sep}action=listar_mapa&_t=${Date.now()}`;
@@ -677,44 +679,33 @@ function imprimirListaFiltrada() {
 
     const json = await resp.json();
     if (json && json.ok === false) {
-      throw new Error(json.erro || "Falha ao ler a aba do mapa no Google Sheets.");
+      throw new Error(json.erro || "Falha ao ler a aba SEPARAÇÃO no Google Sheets.");
     }
 
-    const linhas = Array.isArray(json)
-      ? json
-      : (json.linhas || json.data || json.registros || []);
-
-    if (!Array.isArray(linhas) || linhas.length === 0) {
-      info.textContent = `Sincronizado às ${new Date().toLocaleTimeString("pt-BR")}, mas a aba não retornou itens.`;
-      return;
-    }
+    const linhas = Array.isArray(json) ? json : (json.linhas || []);
 
     const mapeados = linhas
       .map(row => {
-        let st = norm(row.STATUS ?? row.status);
+        let st = norm(row.M);
         if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
 
         return {
-          sa: String(row.SA ?? row.sa ?? "").trim(),
-          cod: String(row["COD."] ?? row.COD ?? row.cod ?? "").trim(),
-          qnt: row.QNT ?? row.qnt ?? "",
-          descr: String(row["DESCR."] ?? row.DESCR ?? row.descr ?? "").trim(),
-          lista: String(row.LISTA ?? row.SOLICIT ?? row.lista ?? "").trim(),
-          end: String(row["END."] ?? row.END ?? row.end ?? "").trim(),
-          status: st,
-          motivo: String(row["MOTIVO/OBSERVAÇÃO"] ?? row["OBSERVAÇÃO"] ?? row.motivo ?? "").trim(),
-          registro: String(row.REGISTRO ?? row.DATA ?? row.registro ?? "").trim()
+          A: String(row.A ?? "").trim(),
+          B: String(row.B ?? "").trim(),
+          C: String(row.C ?? "").trim(),
+          F: String(row.F ?? "").trim(),
+          G: String(row.G ?? "").trim(),
+          J: String(row.J ?? "").trim(),
+          L: String(row.L ?? "").trim(),
+          M: st,
+          N: String(row.N ?? "").trim(),
+          O: String(row.O ?? "").trim()
         };
       })
-      .filter(r => r.sa || r.cod || r.descr || r.lista || r.end || r.motivo);
-
-    if (mapeados.length === 0) {
-      info.textContent = `Sincronizado às ${new Date().toLocaleTimeString("pt-BR")}, mas os registros vieram sem campos preenchidos.`;
-      return;
-    }
+      .filter(r => r.A || r.B || r.F || r.G || r.L || r.N);
 
     registros = mapeados;
-    info.textContent = `Atualizado do Google Sheets às ${new Date().toLocaleTimeString("pt-BR")} (somente visualização).`;
+    info.textContent = `Atualizado da aba SEPARAÇÃO às ${new Date().toLocaleTimeString("pt-BR")} (colunas A, B, C, F, G, J, L, M, N, O).`;
     preencherFiltros();
     atualizarTabela();
   } catch (err) {
@@ -722,6 +713,15 @@ function imprimirListaFiltrada() {
     info.textContent = "Não foi possível atualizar do Google Sheets: " + err.message;
   }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("buscaGeral").addEventListener("input", atualizarTabela);
+  document.getElementById("filtroStatus").addEventListener("change", atualizarTabela);
+  document.getElementById("filtroMotivo").addEventListener("change", atualizarTabela);
+  document.getElementById("filtroLista").addEventListener("change", atualizarTabela);
+
+  carregarDoGoogleSheets();
+});
 </script>
 
 </body>
