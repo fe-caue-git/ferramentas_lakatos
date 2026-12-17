@@ -193,9 +193,10 @@ header {
 .kpi-card.resolvido strong { color: #16a34a; }
 .kpi-card.alerta strong { color: #dc2626; }
 
+/* Ajustado para 3 colunas: Busca, Status e Botão Limpar */
 .filter-bar {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  grid-template-columns: 2fr 1fr auto;
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -271,6 +272,11 @@ tbody tr:hover {
 .st-resolvido {
   background: #dcfce7;
   color: #15803d;
+}
+
+.st-ocorrencia {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .motivo-pill {
@@ -458,11 +464,11 @@ tbody tr:hover {
         <strong id="kpiPendentes">0</strong>
       </div>
       <div class="kpi-card resolvido">
-        <span>Resolvidos</span>
+        <span>Separados / Resolvidos</span>
         <strong id="kpiResolvidos">0</strong>
       </div>
       <div class="kpi-card alerta">
-        <span>Não Encontrados</span>
+        <span>Ocorrências / Não Enc.</span>
         <strong id="kpiNaoEncontrados">0</strong>
       </div>
       <div class="kpi-card">
@@ -475,14 +481,10 @@ tbody tr:hover {
       <input type="text" id="buscaGeral" placeholder="Pesquisar por SA, Código, Descrição, Lista, Endereço ou Motivo...">
       <select id="filtroStatus">
         <option value="">Todos os Status</option>
+        <option value="SEPARADO">SEPARADO</option>
+        <option value="OCORRENCIA">OCORRÊNCIA</option>
         <option value="PENDENTE">PENDENTE</option>
         <option value="RESOLVIDO">RESOLVIDO</option>
-      </select>
-      <select id="filtroMotivo">
-        <option value="">Todos os Motivos</option>
-      </select>
-      <select id="filtroLista">
-        <option value="">Todas as Listas</option>
       </select>
       <button type="button" class="action-btn" onclick="limparFiltros()">Limpar</button>
     </div>
@@ -514,34 +516,27 @@ const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbx3K7br3G
 let registros = [];
 let ordemAtual = { coluna: null, asc: true };
 
+// Normaliza texto removendo acentos extras para comparar OCORRÊNCIA vs OCORRENCIA
 function norm(v) {
-  return String(v ?? "").trim().toUpperCase();
+  return String(v ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toUpperCase();
 }
 
-function preencherFiltros() {
-  const selMotivo = document.getElementById("filtroMotivo");
-  const selLista = document.getElementById("filtroLista");
-  const mAtual = selMotivo.value;
-  const lAtual = selLista.value;
-
-  // M = MOTIVO/OBSERVAÇÃO | G = LISTA
-  const motivos = [...new Set(registros.map(r => norm(r.M)).filter(Boolean))].sort();
-  const listas = [...new Set(registros.map(r => String(r.G ?? "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-
-  selMotivo.innerHTML = '<option value="">Todos os Motivos</option>' +
-    motivos.map(m => `<option value="${m}">${m}</option>`).join("");
-  selLista.innerHTML = '<option value="">Todas as Listas</option>' +
-    listas.map(l => `<option value="${l}">${l}</option>`).join("");
-
-  selMotivo.value = mAtual;
-  selLista.value = lAtual;
+function classeStatus(status) {
+  const s = norm(status);
+  if (s === "RESOLVIDO" || s === "SEPARADO") return "st-resolvido";
+  if (s.includes("OCORRENCIA")) return "st-ocorrencia";
+  return "st-pendente";
 }
 
 function classeMotivo(motivo) {
   const m = norm(motivo);
-  if (m.includes("NAO ENCONTRADO") || m.includes("NÃO ENCONTRADO")) return "motivo-pill motivo-nao-encontrado";
+  if (m.includes("NAO ENCONTRADO")) return "motivo-pill motivo-nao-encontrado";
   if (m.includes("FALTA SALDO")) return "motivo-pill motivo-saldo";
-  if (m.includes("INVENTARIO") || m.includes("INVENTÁRIO")) return "motivo-pill motivo-inventario";
+  if (m.includes("INVENTARIO")) return "motivo-pill motivo-inventario";
   if (m.includes("VERIFICAR") || m.includes("ERRDO") || m.includes("ERRADO")) return "motivo-pill motivo-verificar";
   return "motivo-pill";
 }
@@ -549,15 +544,11 @@ function classeMotivo(motivo) {
 function obterRegistrosFiltrados() {
   const termo = norm(document.getElementById("buscaGeral").value);
   const st = norm(document.getElementById("filtroStatus").value);
-  const mot = norm(document.getElementById("filtroMotivo").value);
-  const lst = document.getElementById("filtroLista").value;
 
   let filtrados = registros.filter(r => {
     if (st && norm(r.L) !== st) return false;
-    if (mot && norm(r.M) !== mot) return false;
-    if (lst && String(r.G ?? "").trim() !== lst) return false;
     if (termo) {
-      const textoLinha = `${r.A} ${r.B} ${r.C} ${r.F} ${r.G} ${r.J} ${r.L} ${r.M} ${r.N}`.toUpperCase();
+      const textoLinha = norm(`${r.A} ${r.B} ${r.C} ${r.F} ${r.G} ${r.J} ${r.L} ${r.M} ${r.N}`);
       if (!textoLinha.includes(termo)) return false;
     }
     return true;
@@ -588,8 +579,8 @@ function atualizarTabela() {
   // L = STATUS | M = MOTIVO/OBSERVAÇÃO
   document.getElementById("kpiTotal").textContent = filtrados.length;
   document.getElementById("kpiPendentes").textContent = filtrados.filter(r => norm(r.L) === "PENDENTE").length;
-  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => norm(r.L) === "RESOLVIDO").length;
-  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.M).includes("NAO ENCONTRADO") || norm(r.M).includes("NÃO ENCONTRADO")).length;
+  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => ["RESOLVIDO", "SEPARADO"].includes(norm(r.L))).length;
+  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.L).includes("OCORRENCIA") || norm(r.M).includes("NAO ENCONTRADO")).length;
   document.getElementById("kpiFaltaSaldo").textContent = filtrados.filter(r => norm(r.M).includes("FALTA SALDO")).length;
 
   const tbody = document.getElementById("corpoTabela");
@@ -599,8 +590,8 @@ function atualizarTabela() {
   }
 
   tbody.innerHTML = filtrados.map(r => {
-    const statusNorm = norm(r.L);
-    const stClass = statusNorm === "RESOLVIDO" ? "st-resolvido" : "st-pendente";
+    const statusExibicao = String(r.L ?? "").trim().toUpperCase();
+    const stClass = classeStatus(statusExibicao);
     return `
       <tr>
         <td><strong>${r.A || "—"}</strong></td>
@@ -609,7 +600,7 @@ function atualizarTabela() {
         <td>${r.F || "—"}</td>
         <td>${r.G || "—"}</td>
         <td>${r.J ? `<span class="end-code">${r.J}</span>` : "—"}</td>
-        <td>${statusNorm ? `<span class="status-pill ${stClass}">${statusNorm}</span>` : "—"}</td>
+        <td>${statusExibicao ? `<span class="status-pill ${stClass}">${statusExibicao}</span>` : "—"}</td>
         <td>${r.M ? `<span class="${classeMotivo(r.M)}">${r.M}</span>` : "—"}</td>
         <td style="white-space:nowrap;">${r.N || "—"}</td>
       </tr>
@@ -630,8 +621,6 @@ function ordenar(coluna) {
 function limparFiltros() {
   document.getElementById("buscaGeral").value = "";
   document.getElementById("filtroStatus").value = "";
-  document.getElementById("filtroMotivo").value = "";
-  document.getElementById("filtroLista").value = "";
   atualizarTabela();
 }
 
@@ -640,13 +629,10 @@ function imprimirListaFiltrada() {
   const partesFiltro = [];
 
   const busca = document.getElementById("buscaGeral").value.trim();
-  const status = document.getElementById("filtroStatus").value;
-  const motivo = document.getElementById("filtroMotivo").value;
-  const lista = document.getElementById("filtroLista").value;
+  const statusEl = document.getElementById("filtroStatus");
+  const statusTexto = statusEl.value ? statusEl.options[statusEl.selectedIndex].text : "";
 
-  if (status) partesFiltro.push(`Status: ${status}`);
-  if (motivo) partesFiltro.push(`Motivo: ${motivo}`);
-  if (lista) partesFiltro.push(`Lista: ${lista}`);
+  if (statusTexto) partesFiltro.push(`Status: ${statusTexto}`);
   if (busca) partesFiltro.push(`Busca: "${busca}"`);
 
   document.getElementById("resumoFiltroImpressao").textContent =
@@ -660,7 +646,6 @@ function imprimirListaFiltrada() {
   window.print();
 }
 
-// Callback chamado diretamente pelo Google Apps Script via JSONP
 window.receberDadosMapa = function(json) {
   const info = document.getElementById("fonteInfo");
   const tbody = document.getElementById("corpoTabela");
@@ -683,7 +668,7 @@ window.receberDadosMapa = function(json) {
 
   const mapeados = linhas
     .map(row => {
-      let st = norm(row.L);
+      let st = String(row.L ?? "").trim().toUpperCase();
       if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
 
       return {
@@ -702,7 +687,6 @@ window.receberDadosMapa = function(json) {
 
   registros = mapeados;
   info.textContent = `Atualizado da aba SEPARAÇÃO às ${new Date().toLocaleTimeString("pt-BR")} (${registros.length} itens carregados).`;
-  preencherFiltros();
   atualizarTabela();
 };
 
@@ -737,8 +721,6 @@ function carregarDoGoogleSheets() {
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("buscaGeral").addEventListener("input", atualizarTabela);
   document.getElementById("filtroStatus").addEventListener("change", atualizarTabela);
-  document.getElementById("filtroMotivo").addEventListener("change", atualizarTabela);
-  document.getElementById("filtroLista").addEventListener("change", atualizarTabela);
 
   carregarDoGoogleSheets();
 });
