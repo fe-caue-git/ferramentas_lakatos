@@ -439,7 +439,7 @@ tbody tr:hover {
     <div class="top-header no-print">
       <div>
         <h1>📦 Mapa de Separação — Pendências</h1>
-        <p id="fonteInfo">Consulta sincronizada com a aba SEPARAÇÃO.</p>
+        <p id="fonteInfo">Consulta sincronizada com a aba SEPARAÇÃO (colunas A, B, C, F, G, J, L, M, N).</p>
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span class="view-badge">👁️ Somente Visualização</span>
@@ -472,7 +472,7 @@ tbody tr:hover {
     </div>
 
     <div class="filter-bar">
-      <input type="text" id="buscaGeral" placeholder="Pesquisar em qualquer coluna...">
+      <input type="text" id="buscaGeral" placeholder="Pesquisar por SA, Código, Descrição, Lista, Endereço ou Motivo...">
       <select id="filtroStatus">
         <option value="">Todos os Status</option>
         <option value="PENDENTE">PENDENTE</option>
@@ -496,11 +496,10 @@ tbody tr:hover {
             <th onclick="ordenar('C')">QNT <span class="no-print">↕</span></th>
             <th onclick="ordenar('F')">DESCR. <span class="no-print">↕</span></th>
             <th onclick="ordenar('G')">LISTA <span class="no-print">↕</span></th>
-            <th onclick="ordenar('J')">COL. J <span class="no-print">↕</span></th>
-            <th onclick="ordenar('L')">END. <span class="no-print">↕</span></th>
-            <th onclick="ordenar('M')">STATUS <span class="no-print">↕</span></th>
-            <th onclick="ordenar('N')">MOTIVO/OBSERVAÇÃO <span class="no-print">↕</span></th>
-            <th onclick="ordenar('O')">REGISTRO <span class="no-print">↕</span></th>
+            <th onclick="ordenar('J')">END. <span class="no-print">↕</span></th>
+            <th onclick="ordenar('L')">STATUS <span class="no-print">↕</span></th>
+            <th onclick="ordenar('M')">MOTIVO/OBSERVAÇÃO <span class="no-print">↕</span></th>
+            <th onclick="ordenar('N')">REGISTRO <span class="no-print">↕</span></th>
           </tr>
         </thead>
         <tbody id="corpoTabela"></tbody>
@@ -525,7 +524,8 @@ function preencherFiltros() {
   const mAtual = selMotivo.value;
   const lAtual = selLista.value;
 
-  const motivos = [...new Set(registros.map(r => norm(r.N)).filter(Boolean))].sort();
+  // M = MOTIVO/OBSERVAÇÃO | G = LISTA
+  const motivos = [...new Set(registros.map(r => norm(r.M)).filter(Boolean))].sort();
   const listas = [...new Set(registros.map(r => String(r.G ?? "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
   selMotivo.innerHTML = '<option value="">Todos os Motivos</option>' +
@@ -553,11 +553,11 @@ function obterRegistrosFiltrados() {
   const lst = document.getElementById("filtroLista").value;
 
   let filtrados = registros.filter(r => {
-    if (st && norm(r.M) !== st) return false;
-    if (mot && norm(r.N) !== mot) return false;
+    if (st && norm(r.L) !== st) return false;
+    if (mot && norm(r.M) !== mot) return false;
     if (lst && String(r.G ?? "").trim() !== lst) return false;
     if (termo) {
-      const textoLinha = `${r.A} ${r.B} ${r.C} ${r.F} ${r.G} ${r.J} ${r.L} ${r.M} ${r.N} ${r.O}`.toUpperCase();
+      const textoLinha = `${r.A} ${r.B} ${r.C} ${r.F} ${r.G} ${r.J} ${r.L} ${r.M} ${r.N}`.toUpperCase();
       if (!textoLinha.includes(termo)) return false;
     }
     return true;
@@ -585,20 +585,21 @@ function obterRegistrosFiltrados() {
 function atualizarTabela() {
   const filtrados = obterRegistrosFiltrados();
 
+  // L = STATUS | M = MOTIVO/OBSERVAÇÃO
   document.getElementById("kpiTotal").textContent = filtrados.length;
-  document.getElementById("kpiPendentes").textContent = filtrados.filter(r => norm(r.M) === "PENDENTE").length;
-  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => norm(r.M) === "RESOLVIDO").length;
-  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.N).includes("NAO ENCONTRADO") || norm(r.N).includes("NÃO ENCONTRADO")).length;
-  document.getElementById("kpiFaltaSaldo").textContent = filtrados.filter(r => norm(r.N).includes("FALTA SALDO")).length;
+  document.getElementById("kpiPendentes").textContent = filtrados.filter(r => norm(r.L) === "PENDENTE").length;
+  document.getElementById("kpiResolvidos").textContent = filtrados.filter(r => norm(r.L) === "RESOLVIDO").length;
+  document.getElementById("kpiNaoEncontrados").textContent = filtrados.filter(r => norm(r.M).includes("NAO ENCONTRADO") || norm(r.M).includes("NÃO ENCONTRADO")).length;
+  document.getElementById("kpiFaltaSaldo").textContent = filtrados.filter(r => norm(r.M).includes("FALTA SALDO")).length;
 
   const tbody = document.getElementById("corpoTabela");
   if (filtrados.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado para os filtros selecionados.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#65758b;">Nenhum item encontrado para os filtros selecionados.</td></tr>';
     return;
   }
 
   tbody.innerHTML = filtrados.map(r => {
-    const statusNorm = norm(r.M);
+    const statusNorm = norm(r.L);
     const stClass = statusNorm === "RESOLVIDO" ? "st-resolvido" : "st-pendente";
     return `
       <tr>
@@ -607,11 +608,10 @@ function atualizarTabela() {
         <td>${r.C !== "" ? r.C : "—"}</td>
         <td>${r.F || "—"}</td>
         <td>${r.G || "—"}</td>
-        <td>${r.J || "—"}</td>
-        <td>${r.L ? `<span class="end-code">${r.L}</span>` : "—"}</td>
+        <td>${r.J ? `<span class="end-code">${r.J}</span>` : "—"}</td>
         <td>${statusNorm ? `<span class="status-pill ${stClass}">${statusNorm}</span>` : "—"}</td>
-        <td>${r.N ? `<span class="${classeMotivo(r.N)}">${r.N}</span>` : "—"}</td>
-        <td style="white-space:nowrap;">${r.O || "—"}</td>
+        <td>${r.M ? `<span class="${classeMotivo(r.M)}">${r.M}</span>` : "—"}</td>
+        <td style="white-space:nowrap;">${r.N || "—"}</td>
       </tr>
     `;
   }).join("");
@@ -660,7 +660,7 @@ function imprimirListaFiltrada() {
   window.print();
 }
 
-// Callback chamado diretamente pelo Google Apps Script via JSONP (sem bloqueio de CORS)
+// Callback chamado diretamente pelo Google Apps Script via JSONP
 window.receberDadosMapa = function(json) {
   const info = document.getElementById("fonteInfo");
   const tbody = document.getElementById("corpoTabela");
@@ -668,7 +668,7 @@ window.receberDadosMapa = function(json) {
   if (!json || json.ok === false) {
     const msgErro = (json && json.erro) ? json.erro : "Resposta inválida do Apps Script.";
     info.innerHTML = `<span style="color:#dc2626;font-weight:700;">Erro: ${msgErro}</span>`;
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#dc2626;font-weight:700;">${msgErro}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:#dc2626;font-weight:700;">${msgErro}</td></tr>`;
     return;
   }
 
@@ -683,7 +683,7 @@ window.receberDadosMapa = function(json) {
 
   const mapeados = linhas
     .map(row => {
-      let st = norm(row.M);
+      let st = norm(row.L);
       if (st.startsWith("RESOLVI")) st = "RESOLVIDO";
 
       return {
@@ -693,13 +693,12 @@ window.receberDadosMapa = function(json) {
         F: String(row.F ?? "").trim(),
         G: String(row.G ?? "").trim(),
         J: String(row.J ?? "").trim(),
-        L: String(row.L ?? "").trim(),
-        M: st,
-        N: String(row.N ?? "").trim(),
-        O: String(row.O ?? "").trim()
+        L: st,
+        M: String(row.M ?? "").trim(),
+        N: String(row.N ?? "").trim()
       };
     })
-    .filter(r => r.A || r.B || r.C || r.F || r.G || r.J || r.L || r.M || r.N || r.O);
+    .filter(r => r.A || r.B || r.C || r.F || r.G || r.J || r.L || r.M || r.N);
 
   registros = mapeados;
   info.textContent = `Atualizado da aba SEPARAÇÃO às ${new Date().toLocaleTimeString("pt-BR")} (${registros.length} itens carregados).`;
@@ -717,7 +716,7 @@ function carregarDoGoogleSheets() {
   }
 
   info.textContent = "Sincronizando aba SEPARAÇÃO...";
-  tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#65758b;">Carregando dados da planilha...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#65758b;">Carregando dados da planilha...</td></tr>';
 
   const scriptAntigo = document.getElementById("jsonpMapaScript");
   if (scriptAntigo) scriptAntigo.remove();
@@ -729,7 +728,7 @@ function carregarDoGoogleSheets() {
 
   script.onerror = function() {
     info.innerHTML = '<span style="color:#dc2626;font-weight:700;">Falha na conexão com o Google Apps Script. Verifique a URL e se a implantação está como "Qualquer pessoa".</span>';
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#dc2626;">Não foi possível conectar ao Google Apps Script.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#dc2626;">Não foi possível conectar ao Google Apps Script.</td></tr>';
   };
 
   document.head.appendChild(script);
@@ -746,4 +745,4 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 </body>
-</html> 
+</html>
